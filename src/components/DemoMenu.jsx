@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { useGuide } from '../lib/GuideContext.jsx'
 import { resetDemo } from '../lib/demo.js'
 
-// The one Demo control: a small round "i" button floating bottom-left on every screen.
-// Tap it for a small panel: "Try this guide" and "Start over" (asks first).
+// The one Demo control: a round "i" button at the top right of the header (after the Profile tab
+// on laptops, after the karma pill on phones). The sign-up screen has no header, so there it sits
+// fixed at the top right (`floating`). Tap it for a small panel: "Try this guide" and "Start over"
+// (asks first).
 // Esc or a tap outside closes the panel and puts focus back on the button.
-export default function DemoMenu({ withGuide = true }) {
+export default function DemoMenu({ withGuide = true, floating = false }) {
   const [open, setOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const btnRef = useRef(null)
@@ -43,7 +45,7 @@ export default function DemoMenu({ withGuide = true }) {
   }, [open, confirming])
 
   return (
-    <div className="demo-menu">
+    <div className={floating ? 'demo-menu demo-menu-float' : 'demo-menu'}>
       {open && (
         <div className="demo-panel" id="demo-panel" role="dialog" aria-label="Demo controls" ref={panelRef}>
           <p className="demo-panel-t">Demo: sample data, saved only on this device</p>
@@ -77,7 +79,8 @@ export default function DemoMenu({ withGuide = true }) {
       <button
         ref={btnRef}
         className="demo-info"
-        aria-label="Demo"
+        aria-label="About this demo / Start over"
+        title="About this demo / Start over"
         aria-expanded={open}
         aria-controls="demo-panel"
         onClick={() => (open ? close() : setOpen(true))}

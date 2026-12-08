@@ -39,7 +39,7 @@ export default function App() {
   if (!profile) {
     return (
       <>
-        <DemoMenu withGuide={false} />
+        <DemoMenu withGuide={false} floating />
         <Signup />
       </>
     )
@@ -50,12 +50,12 @@ export default function App() {
       <button className="skip" onClick={() => document.getElementById("main")?.focus()}>
         Skip to content
       </button>
-      <DemoMenu />
       <BadgeToast />
       <header className="appbar">
         <Logo home />
         {/* Karma so far: ratings and comments. Likes received need other users (V2). */}
         <span className="karma">{karmaFromRatings + karmaFromComments} karma</span>
+        <DemoMenu />
       </header>
 
       {/* The tab bar comes before the page in the code, so Tab order matches what you see on laptops (tabs at the top). */}

@@ -1,6 +1,6 @@
 # House Surfer: status
 
-Last updated: Nov 25, 2026 · Live: https://rkelsey15.github.io/house-surfer/ · Repo: rkelsey15/house-surfer (`main`)
+Last updated: Dec 8, 2026 · Live: https://rkelsey15.github.io/house-surfer/ · Repo: rkelsey15/house-surfer (`main`)
 
 ## Phase
 **Phase 5: Build, demo-complete push.** House Surfer is now a portfolio **demo**, not a live app (see DECISIONS.md): anyone with the link can play in about 60 seconds, with nothing but the browser. The plan and acceptance criteria are in `docs/02-user-stories.md`; we build one section at a time and pause for review after each.
@@ -63,6 +63,13 @@ Sections 1 to 7 are pushed (Nov 22).
 | Accessibility basics (PRD Accessibility section) | Planned for the UI polish pass |
 | Seed photos and a demo video with captions, case study, README polish | To do |
 | V2 (Supabase, logins, Claude moderation) | Paper design only, not built |
+
+## "i" button moved to the header (Dec 8, not pushed)
+Parts A to K, the rate-before-comment rule and walkability kept. Checked at 390 and 1280 px, light and dark (headless Edge): one button, 44 px, no sideways scroll, nothing crowded (at 390 px the logo ends at 160 px, karma starts at 256, the button is at 330 to 374; at 1280 px it sits 8 px right of the Profile tab).
+- **Was:** a round button floating bottom-left on every screen (84 px above the tab bar on phones, 16 px from the corner on laptops)
+- **Now:** last item in the top bar, top right (`DemoMenu` is rendered inside the header in `App.jsx`). Label and tooltip "About this demo / Start over". On the sign-up screen it is fixed top right. Panel drops down from it; Esc, outside tap and Enter by keyboard all work, focus ring is 3 px, focus returns to the button. "Start over" still asks, then clears to the sign-up screen (tested). On laptops the tabs moved 52 px left to make room
+- Tests: `tests/demomenu.test.js` (inside the header, no bottom rule, label, 44 px). 228 tests pass
+- **Not done or not checked:** no screen reader pass; on phones the button is not beside Profile because Profile is in the bottom tab bar
 
 ## Rate before you comment (Nov 25, pushed)
 Workflow rule change. Parts A to K and walkability kept. Checked at 390 and 1280 px, light and dark (headless Edge, fresh visitor); 226 tests pass, build passes, no sideways scroll.
