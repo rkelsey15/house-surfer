@@ -40,7 +40,7 @@ Sections 1 to 7 are pushed (Nov 22).
 | D2 | Five UI polish ideas | Listed below; refine at the end |
 
 ## Built so far
-- Data pipeline: `npm run data` writes `public/data/homes.json`, 5,391 Queen Anne houses (6,720 with townhouses, hidden by a flag)
+- Data pipeline: `npm run data` writes `public/data/homes.json`, 13,028 houses in Queen Anne, Magnolia and Fremont (16,223 with townhouses, hidden by a flag)
 - App shell: handle picker with house rules, tab bar, Auto/Light/Dark theme (Appearance on Profile, default Auto)
 - Surf feed, home page with threaded comments and likes, map and list with pins, search and filters
 - Demo framing: dismissible banner (a floating pill at bottom-left on laptops), "Reset demo" on Profile with a confirm step; clears only `hs.` keys
@@ -72,12 +72,16 @@ No code changed in this commit. Written down so it is ready when the demo grows:
 - **DECISIONS:** clustering and loading by area are V2, with the why
 - **Not done or not checked:** the trigger numbers are planning estimates, not measured on a phone; the stories have no tests because nothing is built
 
-## Magnolia and Fremont: IN PROGRESS, not finished, not committed (Dec 8)
-Asked for: add Magnolia and Fremont next to Queen Anne (no picker). Where it stands:
-- **Done (uncommitted edits to scripts only):** `scripts/build-homes.mjs` now reads three outlines (Queen Anne and Magnolia from the 20-district atlas layer, Fremont from the finer `nma_nhoods_sub` layer, `S_HOOD='Fremont'`), tags each home with `neighborhood`, and fuzzes each pin inside its own outline. `scripts/walkability.mjs` now remembers the area of its saved OpenStreetMap file and downloads again if the area grows (the old cache ignored area and would have left the new homes with no walk scores)
-- **Seen on the run:** 16,627 parcel rows matched across the three areas, 16,233 parcels with a house-type building (this is before dropping homes with no address or living area, so it is not the final home count)
-- **Blocked:** the OpenStreetMap download (Overpass) returned HTTP 502 on both servers for about 3 minutes, so the run stopped before writing. **`public/data/homes.json` is unchanged** (still Queen Anne only). Rerun `npm run data` when Overpass is back
-- **Not started:** home counts and file size per neighborhood, the 8 MB check, the app text changes ("Queen Anne" in Profile, Map search, Snap), the map check at 390 px, highlights per neighborhood, tests, and the Credits and docs changes
+## Magnolia and Fremont added (Dec 8, committed, not pushed)
+Rules kept: no owner names, block-level addresses, pins fuzzed 25 to 50 m (inside each home's own neighborhood), no prices. No neighborhood picker (as asked). **247 tests pass** (241 before, 6 new in `tests/neighborhood.test.js`), build passes.
+- **How the areas are defined:** Queen Anne and Magnolia are the city's official district outlines; **Fremont is not a district**, so it comes from the city's finer `nma_nhoods_sub` layer (`S_HOOD='Fremont'`). The list is `NEIGHBORHOODS` at the top of `scripts/build-homes.mjs`; a parcel on a shared edge goes to the first one listed
+- **Data:** `homes.json` is **5,939 KB raw (about 5.8 MB), 616 KB gzipped** (was 2,284 KB and 273 KB). Under the 8 MB stop. 16,223 homes in the file, 10 dropped for no usable address. **Houses shown in the app (townhouses hidden): 13,028 = Queen Anne 5,391, Magnolia 5,977, Fremont 1,660** (with townhouses: 6,720, 6,563, 2,940). Queen Anne is unchanged: all 6,720 homes have the same id, pin and walk score as before
+- **App:** each home has a `neighborhood`. The label under every address now starts with it ("Fremont · Duplex · Craftsman era", via `typeLine`, so feed, home page, map, list, Top and Snap all show it). Profile now says "Anonymous · surfing since Dec 2026" (no neighborhood); Map search says "Search streets"; Snap's far-away message lists the neighborhoods from the data; Credits adds "Neighborhood outlines: City of Seattle Neighborhood Map Atlas". The map opens centered on all three (zoom 13 on laptops, 12 on phones) instead of on Queen Anne. A sample comment that said "Classic Queen Anne look" now says "Classic gables and turret energy" (it shows on random homes in any neighborhood). **Nothing to change:** there are no share texts, neighborhood filters or neighborhood stats in the app
+- **Map (390 px, headless Edge, CPU slowed 4x, about 9 Mbps, gzip like GitHub Pages, one run each unless noted):** still opens on the top homes only: **1,829 of 13,028** (was 770 of 5,391). Pins painted at **2.1 s** (Queen Anne alone: 1.4 and 1.7 s in two runs; unthrottled CPU 1.3 s vs 0.8 s). The extra is mostly the data file: 667 KB over the wire, fetched in 0.73 s (was 274 KB, 0.30 s). Panning at the opening zoom and at street level: about 60 frames a second, worst frame 22 to 33 ms, none over 50 ms, same as before. Zooming in to street level dropped a few frames: worst 92 ms, 3 frames over 50 ms (Queen Anne alone: 83 ms, 1 frame); no frames over 50 ms with the CPU unthrottled. No sideways scroll
+- **Walkability, steep hill, highlights, era tags, drawings, sample photos (houses only):** every home has a walk score, an era tag and a drawing. Homes with **at least one highlight chip: Queen Anne 4,696 of 5,391 (87%), Magnolia 5,616 of 5,977 (94%), Fremont 1,253 of 1,660 (75%)**. Steep hill: Queen Anne 21%, Magnolia 13%, Fremont 10%. Walk score median: Queen Anne 72, Fremont 80, Magnolia 43 (range 3 to 67; Magnolia is mostly residential streets, so low is plausible but I did not compare with a real walk). Sample photos on 34%, 35% and 33% of single-family homes (same rule as before: picked from the id)
+- **Data script fixes on the way:** the saved OpenStreetMap file ignored its area, so it would have left new homes with no walk score; it now remembers its box and downloads again when the area grows. The first run failed twice on Overpass (HTTP 502) and worked on the retry. OpenStreetMap places: 1,971 (was 1,649); elevation tiles: 30
+- **Not done or not checked:** no real iPhone or real throttled phone (headless Edge only, software rendering); the zoom-in frame drops come with 404 flame and crown markers (was 163) that appear at zoom 15 for every hot home in all three areas, not only the visible ones. Drawing only the visible ones is the first fix if it feels slow. Screens other than the map and list were not re-looked at by eye; Fremont's outline was not compared with a street map beyond the map screenshot; `design/prototype.html` and the PRD mockup text still say Queen Anne (a design file); no screen reader pass
+- **Next trigger (PRD "Scaling to more neighborhoods"):** about 4 neighborhoods, about 20,000 homes or about 7 to 8 MB raw. Now 3, 13,028 (16,223 in the file) and 5.8 MB, so adding one more neighborhood would be the time to look at clustering and loading by area
 
 ## Home highlights (Dec 8, pushed)
 Second job of the day, one commit. Rules kept: no owner names, block-level addresses, no prices. Checked at 390 and 1280 px, light and dark (headless Edge, a home with 3 chips plus the Walkability and Steep hill tags, one with 1 chip, one with none): no sideways scroll. 241 tests pass, build passes.
@@ -274,7 +278,7 @@ Written into `docs/01-prd.md` (requirements table, V2, Future ideas, Risks, Open
 
 ## Open questions
 - Which image moderation approach for profile photos, if upload is ever built? (later V2)
-- ~~Which neighborhood is second?~~ Magnolia and Fremont chosen Dec 8 (in progress, see above)
+- ~~Which neighborhood is second?~~ Magnolia and Fremont added Dec 8. Which one is fourth? (Four is where the scaling work in the PRD starts to matter)
 - Moderation word lists are a starter set. Does Ryan want to review `src/lib/moderation-words.js` before the demo goes out?
 
 ## Known loose ends

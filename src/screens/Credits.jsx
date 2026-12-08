@@ -44,7 +44,7 @@ export default function Credits() {
         <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noreferrer">Open Database License</a>. The 0 to 100 score is House Surfer&rsquo;s own formula.
       </p>
       <h2 className="sec-t">Everything else</h2>
-      <p className="muted">Homes: King County public records. Map: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>. House drawings are made in code.</p>
+      <p className="muted">Homes: King County public records. Neighborhood outlines: City of Seattle Neighborhood Map Atlas. Map: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>. House drawings are made in code.</p>
     </div>
   )
 }

@@ -12,9 +12,10 @@ export function factsLine(home) {
   return parts.join(' · ')
 }
 
-// "Duplex · Craftsman era", used as the small label under the address.
+// "Fremont · Duplex · Craftsman era", used as the small label under the address.
 export function typeLine(home) {
-  return home.type === 'Single-family' ? home.style : `${home.type} · ${home.style}`
+  const kind = home.type === 'Single-family' ? home.style : `${home.type} · ${home.style}`
+  return home.neighborhood ? `${home.neighborhood} · ${kind}` : kind
 }
 
 // "★ 4.3 · 7 ratings" for a home's stats, or a nudge when nobody has rated it.

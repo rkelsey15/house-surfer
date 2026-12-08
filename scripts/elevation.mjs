@@ -1,7 +1,7 @@
 // "Steep hill" flag from free elevation tiles (AWS Terrain Tiles, Terrarium
 // format; built from USGS 3DEP and other public data). No key, no account.
 //
-// We download the few 256 px tiles that cover Queen Anne (saved in
+// We download the few 256 px tiles that cover the neighborhoods (saved in
 // data/raw/elevation), read the height at points around each home, and work
 // out the slope. Only a yes/no flag is saved in homes.json: never a height
 // and never a coordinate. The exact point stays in memory.

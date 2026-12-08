@@ -53,7 +53,7 @@ export default function Profile() {
         <h1 className="handle">{profile.handle}</h1>
         {featured && <BadgeMark id={featured} />}
       </div>
-      <div className="anon">Anonymous · surfing Queen Anne since {monthYear(profile.joined)}</div>
+      <div className="anon">Anonymous · surfing since {monthYear(profile.joined)}</div>
 
       <div className="stats">
         <div className="stat"><b>{karmaFromRatings + karmaFromComments}</b><span>karma</span></div>

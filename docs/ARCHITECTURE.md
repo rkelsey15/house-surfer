@@ -11,7 +11,7 @@ For an engineer (or an AI assistant) who has never seen the project. Plain Engli
 flowchart LR
   subgraph build["On your computer, once"]
     county["King County public records"] --> script["scripts/build-homes.mjs<br/>(npm run data)"]
-    script --> homes["public/data/homes.json<br/>5,391 Queen Anne houses"]
+    script --> homes["public/data/homes.json<br/>13,028 houses in 3 neighborhoods"]
   end
   subgraph browser["In the visitor's browser"]
     homes --> useHomes["useHomes()<br/>HomesContext"]
@@ -27,7 +27,7 @@ If the picture does not show, your viewer does not render Mermaid. GitHub does (
 
 ## How data flows
 
-1. **County records to `homes.json`.** `scripts/build-homes.mjs` downloads free King County Assessor files, parcel outlines and Seattle's Queen Anne boundary into `data/raw/` (git-ignored). It keeps houses of 1 to 3 units, reduces each address to a block, **fuzzes each pin 25 to 50 m**, hashes the id, and drops owner names and sale prices. The output `public/data/homes.json` **is committed**, so a normal checkout needs no download. Re-run with `npm run data` (add `-- --refresh` to re-download).
+1. **County records to `homes.json`.** `scripts/build-homes.mjs` downloads free King County Assessor files, parcel outlines and Seattle's neighborhood boundaries (Queen Anne, Magnolia, Fremont; the list is `NEIGHBORHOODS` at the top of the script) into `data/raw/` (git-ignored). Each home is tagged with its `neighborhood` and its pin is fuzzed inside that neighborhood's own outline. It keeps houses of 1 to 3 units, reduces each address to a block, **fuzzes each pin 25 to 50 m**, hashes the id, and drops owner names and sale prices. The output `public/data/homes.json` **is committed**, so a normal checkout needs no download. Re-run with `npm run data` (add `-- --refresh` to re-download).
 2. **`homes.json` to the screens.** `HomesProvider` (`src/lib/HomesContext.jsx`) fetches it once. Screens call **`useHomes()`**, never `fetch` it themselves. This is also the **one place** the `showTownhouses` flag (`src/config.js`) is applied.
 3. **Sample "other people".** `src/lib/sampleData.js` makes up ratings, comments and likes from the home id. Same home, same samples. They are never saved and cannot be edited.
 4. **Your actions go to the browser.** Ratings, comments, likes, profile, theme, guide progress and the event log are saved in `localStorage` (all keys start with `hs.`, through `src/lib/storage.js` and `useStoredState`). Snapped photos are saved in IndexedDB (`src/lib/photoDb.js`) because they are too big for `localStorage`.
@@ -74,6 +74,7 @@ If the picture does not show, your viewer does not render Mermaid. GitHub does (
 | Field | Meaning |
 | --- | --- |
 | `id` | 8-character hash string, not the county parcel number |
+| `neighborhood` | `"Queen Anne"`, `"Magnolia"` or `"Fremont"`. Screens read it from the home (`typeLine` in `src/lib/format.js` shows it); never hard-code a name. Helpers in `src/lib/neighborhood.js` |
 | `address` | Block level only, like `"2400 block of Warren Ave N"` |
 | `lat`, `lng` | **Fuzzed** 25 to 50 m. The exact point is never saved |
 | `beds`, `baths`, `sqft`, `yearBuilt`, `lastSaleYear` | Numbers; any of `beds`, `baths`, `yearBuilt`, `lastSaleYear` can be `null`. No sale prices |

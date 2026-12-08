@@ -1,7 +1,8 @@
 // House Surfer data pipeline
 // ---------------------------------------------------------------------------
-// Builds public/data/homes.json: every Queen Anne (Seattle) house, from free
-// King County public records.
+// Builds public/data/homes.json: every house in Queen Anne, Magnolia and Fremont
+// (Seattle), from free King County public records. Each home carries its
+// `neighborhood`. To add one, add a line to NEIGHBORHOODS below.
 //
 //   Run it with:  npm run data
 //   Force fresh downloads:  npm run data -- --refresh
@@ -11,7 +12,8 @@
 //      code, sale dates. https://info.kingcounty.gov/assessor/DataDownload
 //   2. King County GIS "Parcels" layer: the outline of each parcel, which we
 //      reduce to one lat/lng point per house.
-//   3. Seattle's Neighborhood Map Atlas: the official Queen Anne outline.
+//   3. Seattle's Neighborhood Map Atlas: the official outlines (Queen Anne and
+//      Magnolia from the 20 districts; Fremont from the finer sub-neighborhood layer).
 //   4. OpenStreetMap (Overpass API, one request, saved in data/raw): everyday
 //      places for the Walkability score. See scripts/walkability.mjs.
 //   5. AWS Terrain Tiles (free elevation images, saved in data/raw): the
@@ -53,8 +55,17 @@ const FILES = [
 ]
 const KC_PARCELS =
   'https://gismaps.kingcounty.gov/arcgis/rest/services/Property/KingCo_PropertyInfo/MapServer/2/query'
-const SEATTLE_HOODS =
-  'https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/nma_nhoods_main/FeatureServer/0/query'
+const ATLAS = 'https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/'
+const SEATTLE_HOODS = ATLAS + 'nma_nhoods_main/FeatureServer/0/query' // 20 big districts
+const SEATTLE_SUB_HOODS = ATLAS + 'nma_nhoods_sub/FeatureServer/0/query' // finer neighborhoods (Fremont lives here)
+
+// The neighborhoods in the app. Order matters: if a parcel center falls in two
+// outlines (a shared edge), the first one listed keeps it.
+const NEIGHBORHOODS = [
+  { name: 'Queen Anne', url: SEATTLE_HOODS, where: "L_HOOD='Queen Anne'" },
+  { name: 'Magnolia', url: SEATTLE_HOODS, where: "L_HOOD='Magnolia'" },
+  { name: 'Fremont', url: SEATTLE_SUB_HOODS, where: "S_HOOD='Fremont'" },
+]
 
 // Assessor "PresentUse" codes (from Lookup.zip, LUType 102) that count as houses.
 // Condos (20), apartments (11 and others), 4-plexes (5), mobile homes and
@@ -154,14 +165,14 @@ async function gisPost(url, params, tries = 5) {
   }
 }
 
-async function getQueenAnneOutline() {
-  const json = await gisPost(SEATTLE_HOODS, {
-    where: "L_HOOD='Queen Anne'",
-    outFields: 'L_HOOD',
+async function getOutline(hood) {
+  const json = await gisPost(hood.url, {
+    where: hood.where,
+    outFields: '*',
     returnGeometry: 'true',
     outSR: '4326',
   })
-  if (json.features.length !== 1) throw new Error(`Expected 1 Queen Anne outline, got ${json.features.length}`)
+  if (json.features.length !== 1) throw new Error(`Expected 1 ${hood.name} outline, got ${json.features.length}`)
   return json.features[0].geometry.rings // array of rings of [lng, lat]
 }
 
@@ -211,7 +222,7 @@ function centroid(rings) {
 
 // Move a point 25-50 m (about half a block) in a direction picked from the
 // home id, so the result is the same on every run. We retry the direction if
-// the first try lands outside the Queen Anne outline (e.g. in the water).
+// the first try lands outside the home's own neighborhood outline (e.g. in the water).
 const FUZZ_MIN_M = 25
 const FUZZ_MAX_M = 50
 function fuzzPoint(lng, lat, id, rings) {
@@ -227,10 +238,11 @@ function fuzzPoint(lng, lat, id, rings) {
   return null // never expected; caller drops the home rather than keep an exact pin
 }
 
-// Download residential parcel outlines inside Queen Anne's bounding box, 1,000 at a time.
-async function getParcelCenters(rings) {
+// Download residential parcel outlines inside one neighborhood's bounding box, 1,000 at a time.
+// Adds PIN -> { c: [lng, lat], hood } to `centers`; a parcel an earlier neighborhood already claimed is skipped.
+async function getParcelCenters(hood, rings, centers) {
   const b = bbox(rings)
-  const centers = new Map() // PIN -> [lng, lat]
+  let mine = 0
   let offset = 0
   for (;;) {
     const json = await gisPost(KC_PARCELS, {
@@ -248,15 +260,16 @@ async function getParcelCenters(rings) {
       resultRecordCount: '1000',
     })
     for (const feat of json.features) {
+      const pin = feat.attributes.PIN
+      if (centers.has(pin)) continue
       const [x, y] = centroid(feat.geometry.rings)
-      if (inside(x, y, rings)) centers.set(feat.attributes.PIN, [x, y])
+      if (inside(x, y, rings)) { centers.set(pin, { c: [x, y], hood: hood.name }); mine++ }
     }
     offset += json.features.length
-    process.stdout.write(`\r  parcels fetched: ${offset}  (inside Queen Anne so far: ${centers.size})   `)
+    process.stdout.write(`\r  ${hood.name}: parcels fetched ${offset} (inside so far: ${mine})   `)
     if (!json.exceededTransferLimit) break
   }
   process.stdout.write('\n')
-  return centers
 }
 
 // ---------------------------------------------------------------------------
@@ -317,10 +330,15 @@ async function main() {
   log('Step 1/5: county files')
   await getAssessorFiles()
 
-  log('Step 2/5: Queen Anne outline and parcel locations')
-  const rings = await getQueenAnneOutline()
-  log(`  Queen Anne outline: ${rings.length} ring(s)`)
-  const centers = await getParcelCenters(rings)
+  log('Step 2/5: neighborhood outlines and parcel locations')
+  const centers = new Map() // PIN -> { c: [lng, lat], hood }
+  const ringsByHood = {}
+  for (const hood of NEIGHBORHOODS) {
+    ringsByHood[hood.name] = await getOutline(hood)
+    log(`  ${hood.name} outline: ${ringsByHood[hood.name].length} ring(s)`)
+    await getParcelCenters(hood, ringsByHood[hood.name], centers)
+  }
+  const allRings = Object.values(ringsByHood).flat() // one box around every neighborhood, for OSM and elevation
 
   log('Step 3/5: parcel land-use codes (what counts as a house)')
   const parcels = await readCsv('EXTR_Parcel.csv', (r) => centers.has(pinOf(r)))
@@ -353,11 +371,11 @@ async function main() {
   }
 
   log('Step 6: OpenStreetMap places for Walkability')
-  const places = await getPlaces(bbox(rings), RAW, REFRESH, log)
+  const places = await getPlaces(bbox(allRings), RAW, REFRESH, log)
   log(`  places found: ${places.length}`)
   const placeIndex = makeIndex(places, 47.64)
   log('Step 7: elevation tiles for the steep hill flag')
-  const heightAt = await loadElevation(bbox(rings), RAW, REFRESH, log)
+  const heightAt = await loadElevation(bbox(allRings), RAW, REFRESH, log)
 
   // ---- assemble homes ----
   const homes = []
@@ -373,8 +391,8 @@ async function main() {
     const id = crypto.createHash('sha1').update('house-surfer:' + pin).digest('hex').slice(0, 8)
     if (seenIds.has(id)) throw new Error(`id collision on ${id}`)
     seenIds.add(id)
-    const [exactLng, exactLat] = centers.get(pin)
-    const fuzzed = fuzzPoint(exactLng, exactLat, id, rings)
+    const { c: [exactLng, exactLat], hood } = centers.get(pin)
+    const fuzzed = fuzzPoint(exactLng, exactLat, id, ringsByHood[hood])
     if (!fuzzed) { drop('could not fuzz location'); continue }
     const [lng, lat] = fuzzed
     const nearby = countsFor(placeIndex, exactLng, exactLat) // exact point stays in memory
@@ -383,6 +401,7 @@ async function main() {
     const yearBuilt = num(b.YrBuilt) || null
     homes.push({
       id,
+      neighborhood: hood,
       address,
       lat: Number(lat.toFixed(5)),
       lng: Number(lng.toFixed(5)),
@@ -410,6 +429,7 @@ async function main() {
   const pct = (n) => `${Math.round((100 * n) / homes.length)}%`
   log('\nDone.')
   log(`  Homes written: ${homes.length}  ->  ${path.relative(ROOT, OUT)} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`)
+  log('  By neighborhood:', count('neighborhood'))
   log('  By type: ', count('type'))
   log('  By style:', count('style'))
   log('  Dropped:  ', dropped)

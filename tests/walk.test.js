@@ -76,7 +76,7 @@ test('steep hill flag: slope from four samples, flag only on steep homes', async
 })
 
 test('the saved file has no exact heights or extra coordinates', () => {
-  const allowed = new Set(['id', 'address', 'lat', 'lng', 'beds', 'baths', 'sqft', 'yearBuilt', 'type', 'units', 'style', 'lastSaleYear', 'walk', 'places', 'hill', // highlight facts (scripts/highlights.mjs): none of them is a coordinate
+  const allowed = new Set(['id', 'neighborhood', 'address', 'lat', 'lng', 'beds', 'baths', 'sqft', 'yearBuilt', 'type', 'units', 'style', 'lastSaleYear', 'walk', 'places', 'hill', // highlight facts (scripts/highlights.mjs): none of them is a coordinate
     'v', 'st', 'lot', 'porch', 'deck', 'fp', 'bsmt', 'dl', 'gar', 'bgar', 'reno', 'brick'])
   assert.ok(homes.every((h) => Object.keys(h).every((k) => allowed.has(k))))
 })

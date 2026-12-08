@@ -20,7 +20,7 @@ const SAMPLE_THREADS = [
     handle: 'PorchLightPete', text: 'Great windows. I would sit in that front room all day.', daysAgo: 9, likes: 6,
     replies: [{ handle: 'BrickAndBay88', text: 'Agreed, the proportions are really nice.', daysAgo: 8, likes: 2 }],
   },
-  { handle: 'TurretTom21', text: 'Classic Queen Anne look. The trim details stand out.', daysAgo: 12, likes: 11, replies: [] },
+  { handle: 'TurretTom21', text: 'Classic gables and turret energy. The trim details stand out.', daysAgo: 12, likes: 11, replies: [] },
   { handle: 'FernGully4', text: 'Simple and clean. Would love to see it with a bit more garden.', daysAgo: 20, likes: 3, replies: [] },
 ]
 

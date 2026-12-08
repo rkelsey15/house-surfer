@@ -7,6 +7,7 @@ import { usePhotos } from '../lib/PhotosContext.jsx'
 import { factsLine, typeLine } from '../lib/format.js'
 import { makeSamplePhoto, shrinkImage } from '../lib/imageTools.js'
 import { nearestHomes, searchHomes } from '../lib/nearest.js'
+import { listNames, neighborhoodNames } from '../lib/neighborhood.js'
 
 // Snap a house: 1) get a photo, 2) pick the house, 3) confirm and save.
 // The photo is shrunk on a canvas (which also drops GPS data) and saved on this
@@ -18,7 +19,7 @@ const ERRORS = {
 }
 const READ_ERROR = "We couldn't read that photo. Try a different one (JPEG and PNG work best)."
 
-// A far-away visitor (this demo only covers Queen Anne) shouldn't see homes
+// A far-away visitor (the demo only covers a few Seattle neighborhoods) shouldn't see homes
 // from across the country as "nearest".
 const TOO_FAR_METERS = 1500
 
@@ -205,7 +206,7 @@ export default function Snap() {
             <div className="snap-block">
               {near.state === 'denied' && <p className="muted small">Location is off, so search by address instead.</p>}
               {near.state === 'unsupported' && <p className="muted small">This browser can't share location, so search by address instead.</p>}
-              {near.state === 'far' && <p className="muted small">You don't seem to be in Queen Anne, which is the only neighborhood in this demo. Search by address instead.</p>}
+              {near.state === 'far' && <p className="muted small">You don't seem to be in {listNames(neighborhoodNames(homes))}, the only neighborhoods in this demo. Search by address instead.</p>}
               <input
                 className="mapsearch"
                 type="search"

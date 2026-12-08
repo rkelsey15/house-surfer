@@ -10,6 +10,7 @@ import { useRatings } from '../lib/RatingsContext.jsx'
 import { pinKind, useHomeStats } from '../lib/homeStats.js'
 import { FLAME, CROWN } from '../lib/badges.js'
 import { factsLine, ratingText, typeLine } from '../lib/format.js'
+import { MAP_START_CENTER, mapStartZoom } from '../lib/neighborhood.js'
 import { CheckIcon, CloseIcon } from '../components/Icons.jsx'
 import { prefersReducedMotion } from '../lib/a11y.js'
 import { DEFAULT_PIN_FILTER, PIN_COLORS, PIN_FILTERS, PIN_FILTER_KEYS, cleanPinFilter, isDefaultPinFilter, passesPinFilter, pinFilterName, pinShape, pinStyle, shapePoints } from '../lib/pins.js'
@@ -73,14 +74,13 @@ const FILTERS = [
   ['top', 'Top rated'],
   ['unrated', 'Unrated'],
 ]
-const QUEEN_ANNE = [47.6375, -122.3575]
 const LIST_PAGE = 60
 
 // Remembered while the app is open, so Back from a home page returns to the
 // same search, filters and map position.
 const session = {
   ui: { query: '', filter: 'all', style: 'all', view: 'map', selected: null },
-  map: { center: QUEEN_ANNE, zoom: 15 },
+  map: { center: MAP_START_CENTER, zoom: mapStartZoom(window.innerWidth) },
 }
 
 // All the pins as one Leaflet layer, redrawn when the homes, ratings or zoom change.
@@ -296,7 +296,7 @@ export default function MapScreen() {
             <input
               className="mapsearch"
               type="search"
-              placeholder="Search Queen Anne streets"
+              placeholder="Search streets"
               aria-label="Search by street"
               value={ui.query}
               onChange={(e) => patch({ query: e.target.value })}

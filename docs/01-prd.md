@@ -10,7 +10,7 @@ Nov 15, 2026 · Ryan Kelsey
 | --- | --- |
 | **Who it's for** | People who browse homes for fun, on the couch or on a walk with friends |
 | **Core loop** | See a house, rate it, read or add a comment (you must rate a home before you comment on it), earn karma, come back |
-| **V1 scope** | Queen Anne, Seattle; about 8,000 houses from King County public records |
+| **V1 scope** | Queen Anne, Magnolia and Fremont, Seattle; 13,028 houses from King County public records (Queen Anne alone was 5,391) |
 | **V1 audience** | Ryan, then up to 10 invited friends |
 | **One rule** | Talk about the house, never the people who live there |
 | **Headline metric** | Ratings per active user per week |
@@ -82,7 +82,7 @@ Targets are starting guesses for a 10-person test, set to be revisited after wee
 | --- | --- | --- |
 | **Couch Surfer** | On the couch while the game is on, scrolling for fun | Quick, mindless rating, like a mobile game |
 | **Sidewalk Scout** | Friday drinks with friends, walking the neighborhood | Snap a cute house and rate it on the spot |
-| **Neighbor** | Lives in Queen Anne | Local pride, a say in how the block is seen |
+| **Neighbor** | Lives in one of the neighborhoods (Queen Anne, Magnolia, Fremont) | Local pride, a say in how the block is seen |
 | **Homeowner** (later) | Finds their house in the app | Show it off, or hide it |
 
 **User stories (V1)**
@@ -229,7 +229,7 @@ All home data comes from free King County public records; Zillow and Redfin data
 | Condo | No |
 | Apartment building (4+ units) | No |
 
-Queen Anne has roughly 8,000 qualifying houses; the exact count and field names get confirmed during the data pull.
+Queen Anne was estimated at roughly 8,000 qualifying houses; the data pull found 5,391, and with Magnolia (5,977) and Fremont (1,660) the demo has 13,028 (townhouses hidden).
 
 ## System design
 
@@ -257,7 +257,7 @@ Level of effort assumes building with Claude: **S** = under one working session,
 
 | Capability | Effort |
 | --- | --- |
-| Data pipeline: King County files to `homes.json` (Queen Anne houses only) | M |
+| Data pipeline: King County files to `homes.json` (Queen Anne, Magnolia and Fremont houses) | M |
 | Anonymous handle and house rules at sign-up (saved on the device) | S |
 | Feed: one home at a time, 1 to 5 stars, next | S |
 | Home page: average rating, threaded comments, likes, edit and delete | M |
@@ -293,7 +293,7 @@ Level of effort assumes building with Claude: **S** = under one working session,
 | Two-factor authentication | M |
 | Homeowner claim or hide | M |
 | Street View image per home | M |
-| Second neighborhood (pipeline re-run) | S |
+| More neighborhoods (pipeline re-run; Magnolia and Fremont were added to the demo Dec 8, 2026) | S |
 | Metrics dashboard | M |
 | 18+ terms and privacy policy | S |
 
@@ -326,7 +326,7 @@ Costs are estimates for typical free and starter tiers, not quotes.
 
 ### Map at city scale (future, not built)
 
-Today the map draws every Queen Anne house (about 5,400 pins) on one canvas, which is fine for one neighborhood. A whole city has hundreds of thousands of homes, so the map has to stop drawing every pin at once. These are ideas for a later stage, **not built and not scheduled**:
+Today the map draws up to every house in three neighborhoods (13,028 pins when all are switched on; 1,829 at first) on one canvas, which is fine at this size. A whole city has hundreds of thousands of homes, so the map has to stop drawing every pin at once. These are ideas for a later stage, **not built and not scheduled**:
 
 - **Pin clustering.** When zoomed out, nearby pins merge into one numbered bubble ("312"). Tap it or zoom in and the bubble splits into smaller bubbles, then single pins. The number is a count of homes, so it works for people who can't tell pin colors apart. The pin filter chips (built) would apply before the clustering, so a bubble counts only the homes that are switched on.
 - **Neighborhood picker.** A list or search box ("Queen Anne", "Ballard", "Capitol Hill") that jumps the map to that area, so nobody has to pan across a city. It needs a small file of neighborhood names and outlines.
@@ -358,6 +358,8 @@ V1 stays one static `homes.json` with every pin drawn at once. That is right for
 - The **List view stays the keyboard and screen-reader alternative** to the map at any scale, as it is today. Clustering must not become the only way to reach a home.
 - **Filters apply before clustering.** The pin filter chips, search and style filters run first, then the survivors are clustered, so a bubble's number counts only homes that are switched on. The "Showing N of M" line must match what the bubbles add up to.
 - The count in a bubble is a number, not only a color, so it still works for people who cannot tell pin colors apart (see Accessibility above).
+
+**Where the demo is today (Dec 8, 2026):** 3 neighborhoods, 13,028 houses (16,223 with townhouses), `homes.json` 5.8 MB raw and about 616 KB gzipped. The trigger below has not been hit. Measured at 390 px wide, headless Edge, CPU slowed 4x and network at about 9 Mbps: the map showed its pins in about 2.1 s (1.4 to 1.7 s with Queen Anne alone), panning stayed at about 60 frames a second, and zooming in to street level dropped a few frames (worst 92 ms).
 
 **4. Trigger: when to build this.** Build clustering and loading by area when the demo goes past **about 4 neighborhoods**, **about 20,000 homes**, or **about 7 to 8 MB of raw `homes.json`**, whichever comes first. Until then the single file is simpler and works. The size trigger is the one that matters most for first-load time; the home-count trigger is the one that matters most for map smoothness. Measure both on a phone-sized screen (about 390 px wide) before and after.
 
@@ -403,7 +405,7 @@ V1 matched the plan, with nine changes made while reviewing each step. Each one 
 
 | Area | Plan | As built | Why |
 | --- | --- | --- | --- |
-| Home count | About 8,000 | 5,391 houses (6,720 with townhouses) | The estimate was a guess; the count comes from county land-use codes inside Seattle's official Queen Anne boundary |
+| Home count | About 8,000 | 13,028 houses (16,223 with townhouses): Queen Anne 5,391, Magnolia 5,977, Fremont 1,660 | The estimate was a guess; the count comes from county land-use codes inside Seattle's official neighborhood boundaries |
 | Townhouses | Not mentioned | Kept in the data, hidden by a feature flag (`showTownhouses`, off) | Houses-only launch, with townhouses ready as a one-line change |
 | Map pins | Exact location | Blurred 25 to 50 m (about half a block) | Exact pins would undo the block-level address rule; exact points are never stored |
 | Style tag | Architectural style | Era tag from year built (Victorian era, Craftsman era, Pre-war, Mid-century, Late century, Modern) | County data has no style field |

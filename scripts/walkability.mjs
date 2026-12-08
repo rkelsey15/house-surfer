@@ -86,17 +86,21 @@ function query(b) {
 out center tags;`
 }
 
-// One request for the whole box (Queen Anne plus a margin), saved to data/raw.
+// One request for the whole box (all neighborhoods plus a margin), saved to data/raw.
 // Reused on later runs; pass refresh = true to download again.
 export async function getPlaces(bounds, rawDir, refresh, log = console.log) {
   const file = path.join(rawDir, 'osm-places.json')
+  const pad = 0.0125 // about 1.4 km in latitude: covers 800 m past the edge
+  const b = { minX: bounds.minX - pad * 1.5, maxX: bounds.maxX + pad * 1.5, minY: bounds.minY - pad, maxY: bounds.maxY + pad }
   let json
-  if (!refresh && fs.existsSync(file)) {
+  if (!refresh && fs.existsSync(file)) json = JSON.parse(fs.readFileSync(file, 'utf8'))
+  // The saved file remembers its box. If the area grew (a new neighborhood), it is too small: download again.
+  const saved = json?.bounds
+  const covers = saved && saved.minX <= b.minX && saved.maxX >= b.maxX && saved.minY <= b.minY && saved.maxY >= b.maxY
+  if (json && covers) {
     log('  using saved OpenStreetMap file (run with --refresh to download again)')
-    json = JSON.parse(fs.readFileSync(file, 'utf8'))
   } else {
-    const pad = 0.0125 // about 1.4 km in latitude: covers 800 m past the edge
-    const b = { minX: bounds.minX - pad * 1.5, maxX: bounds.maxX + pad * 1.5, minY: bounds.minY - pad, maxY: bounds.maxY + pad }
+    json = undefined
     let lastErr
     for (let attempt = 0; attempt < 6 && !json; attempt++) {
       const url = OVERPASS[attempt % OVERPASS.length]
@@ -118,7 +122,7 @@ export async function getPlaces(bounds, rawDir, refresh, log = console.log) {
     }
     if (!json) throw new Error(`Overpass failed: ${lastErr?.message}`)
     // Keep only the category and position: no names, no other tags.
-    json = { elements: json.elements.map((e) => ({ tags: e.tags, lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon })) }
+    json = { bounds: b, elements: json.elements.map((e) => ({ tags: e.tags, lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon })) }
     fs.mkdirSync(rawDir, { recursive: true })
     fs.writeFileSync(file, JSON.stringify(json))
   }

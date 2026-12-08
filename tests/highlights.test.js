@@ -92,7 +92,7 @@ test('home page shows chips under the era line, before the beds row, and keeps t
 
 test('homes.json: only known highlight keys were added, and no house has a price or a name field', () => {
   const homes = JSON.parse(read('../public/data/homes.json'))
-  const allowed = new Set(['id', 'address', 'lat', 'lng', 'beds', 'baths', 'sqft', 'yearBuilt', 'type', 'units', 'style', 'lastSaleYear', 'walk', 'places', 'hill', 'v', 'st', 'lot', 'porch', 'deck', 'fp', 'bsmt', 'dl', 'gar', 'bgar', 'reno', 'brick'])
+  const allowed = new Set(['id', 'neighborhood', 'address', 'lat', 'lng', 'beds', 'baths', 'sqft', 'yearBuilt', 'type', 'units', 'style', 'lastSaleYear', 'walk', 'places', 'hill', 'v', 'st', 'lot', 'porch', 'deck', 'fp', 'bsmt', 'dl', 'gar', 'bgar', 'reno', 'brick'])
   for (const h of homes) for (const k of Object.keys(h)) assert.ok(allowed.has(k), `unexpected field ${k}`)
   const withChip = homes.filter((h) => h.type !== 'Townhouse' && homeHighlights(h).length > 0).length
   assert.ok(withChip > 1000, `only ${withChip} houses get a chip`)
