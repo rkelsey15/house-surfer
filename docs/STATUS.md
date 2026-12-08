@@ -64,7 +64,7 @@ Sections 1 to 7 are pushed (Nov 22).
 | Seed photos and a demo video with captions, case study, README polish | To do |
 | V2 (Supabase, logins, Claude moderation) | Paper design only, not built |
 
-## Home highlights (Dec 8, not pushed)
+## Home highlights (Dec 8, pushed)
 Second job of the day, one commit. Rules kept: no owner names, block-level addresses, no prices. Checked at 390 and 1280 px, light and dark (headless Edge, a home with 3 chips plus the Walkability and Steep hill tags, one with 1 chip, one with none): no sideways scroll. 241 tests pass, build passes.
 - **Columns checked first.** Exist: ResBldg `Stories`, `SqFtOpenPorch`, `SqFtEnclosedPorch`, `SqFtDeck`, four fireplace counts, `SqFtFinBasement`, `DaylightBasement`, `SqFtGarageAttached`, `SqFtGarageBasement`, `YrRenovated`, `BrickStone` (percent); Parcel `SqFtLot`, `SeattleSkyline`, `PugetSound`, `Olympics`, `MtRainier`, `LakeWashington`, `Cascades`, `SmallLakeRiverCreek`. **Missing:** a Lake Union view (the county has no such column; chip says "Lake or creek view"), where a porch is ("front" is not claimed), and a daylight basement size (only yes or no)
 - **Data:** `npm run data` stores them sparsely under short keys (see ARCHITECTURE). `homes.json` is **2,284 KB, up from 1,908 KB (+376 KB, +20%)**; gzipped about 273 KB vs 202 KB (+72 KB, +36%). All 6,720 homes (townhouses included) are still there; 99% have at least one stored fact
@@ -73,7 +73,7 @@ Second job of the day, one commit. Rules kept: no owner names, block-level addre
 - **Odd but harmless:** on this rebuild 3 of 6,720 homes got a different fuzzed pin (about 100 to 200 m) and slightly different walk counts. The data script fetches parcel shapes live from King County GIS each run, so the county's own data probably moved. Nothing exact is saved
 - **Not done or not checked:** the chip rules were not compared with a real house (for example whether "Skyline view" matches what you see from the street); no screen reader pass on the chip list; chips do not show on the feed card, the map or the list; the description is only on the home page; no filter by view or lot size; the assessor's view ratings are the county's opinion and are not credited on the Credits screen yet
 
-## "i" button moved to the header (Dec 8, not pushed)
+## "i" button moved to the header (Dec 8, pushed)
 Parts A to K, the rate-before-comment rule and walkability kept. Checked at 390 and 1280 px, light and dark (headless Edge): one button, 44 px, no sideways scroll, nothing crowded (at 390 px the logo ends at 160 px, karma starts at 256, the button is at 330 to 374; at 1280 px it sits 8 px right of the Profile tab).
 - **Was:** a round button floating bottom-left on every screen (84 px above the tab bar on phones, 16 px from the corner on laptops)
 - **Now:** last item in the top bar, top right (`DemoMenu` is rendered inside the header in `App.jsx`). Label and tooltip "About this demo / Start over". On the sign-up screen it is fixed top right. Panel drops down from it; Esc, outside tap and Enter by keyboard all work, focus ring is 3 px, focus returns to the button. "Start over" still asks, then clears to the sign-up screen (tested). On laptops the tabs moved 52 px left to make room
