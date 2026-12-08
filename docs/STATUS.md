@@ -64,7 +64,7 @@ Sections 1 to 7 are pushed (Nov 22).
 | Seed photos and a demo video with captions, case study, README polish | To do |
 | V2 (Supabase, logins, Claude moderation) | Paper design only, not built |
 
-## Map chips and Top share one set of rules (Dec 8, committed, not pushed)
+## Map chips and Top share one set of rules (Dec 8, pushed)
 Rules kept (houses only, block-level addresses, no names or prices, 44 px, light and dark). **265 tests pass** (247 before; 18 new or rewritten in `tests/pinfilter.test.js` and the new `tests/chips.test.js`), build passes. Checked in headless Edge at 390 and 1280 px, light and dark: no sideways scroll, every chip and "See all" button 44 px.
 - **One definition table** in the comments of `src/lib/rules.js` and in the PRD ("Map filter chips: one set of rules"). A chip is its rule, not the pin look; a home shows under **every** chip whose rule it meets. Counts on the sample data (13,028 houses): **Unrated 3,291, Under 3.5 3,901, 3.5 and up 4,351, Gold 1,485, Hot 404, Home of the week 1, Mine 0** (the first four never overlap and add up to every home). The crown home (600 block of N 47th St, Fremont, 4.75 from 8 ratings) now shows under Gold and Hot too. The old Gold chip skipped it (its pin kind was "week"), so Gold was 1,484 and Top rated 1,485; both are 1,485 now
 - **Rename:** "3.5 to 4.4" is "3.5 and up" (average 3.5 or more and not Gold yet; screen reader name "Homes rated 3.5 and up"). Chip keys are unchanged, so saved choices still work. 4.8 from 2 ratings is "3.5 and up" until a third rating makes it Gold; no sample home is in that state, only a visitor's ratings can create one
