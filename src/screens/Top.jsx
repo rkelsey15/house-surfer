@@ -7,6 +7,7 @@ import { useHomes } from '../lib/HomesContext.jsx'
 import { factsLine, ratingText, typeLine } from '../lib/format.js'
 import { useHomeStats } from '../lib/homeStats.js'
 import { CROWN, FLAME } from '../lib/badges.js'
+import { openMapWith } from '../lib/mapIntent.js'
 import { homeOfTheWeek, hotThisWeek, topRated } from '../lib/top.js'
 
 const TOP_PAGE = 10
@@ -53,7 +54,9 @@ function WeekCard({ row }) {
   )
 }
 
-function Section({ title, note, rows, empty, emptyTitle, ranked, photo }) {
+// `seeAll`: { chip, filter, n } adds "See all (N)", which opens the Map's List with just that chip on.
+// N is the number of homes that meet the chip's rule, the same count the map shows for it.
+function Section({ title, note, rows, empty, emptyTitle, ranked, photo, seeAll }) {
   const [shown, setShown] = useState(TOP_PAGE)
   return (
     <section className="top-section">
@@ -77,6 +80,11 @@ function Section({ title, note, rows, empty, emptyTitle, ranked, photo }) {
               Show more ({rows.length - shown} more)
             </button>
           )}
+          {seeAll && (
+            <Link className="btn full" to="/map" onClick={() => openMapWith(seeAll.chip, seeAll.filter)}>
+              See all ({seeAll.n.toLocaleString('en-US')})
+            </Link>
+          )}
         </>
       )}
     </section>
@@ -87,7 +95,8 @@ export default function Top() {
   const { homes, status, error } = useHomes()
   const stats = useHomeStats(homes)
   const top = useMemo(() => topRated(homes, stats), [homes, stats])
-  const hot = useMemo(() => hotThisWeek(homes, stats).slice(0, HOT_LIMIT), [homes, stats])
+  const hotAll = useMemo(() => hotThisWeek(homes, stats), [homes, stats])
+  const hot = useMemo(() => hotAll.slice(0, HOT_LIMIT), [hotAll])
   const week = useMemo(() => homeOfTheWeek(homes, stats), [homes, stats])
 
   if (status === 'loading') return <p className="muted center">Loading homes…</p>
@@ -102,6 +111,7 @@ export default function Top() {
           title={<><Icon svg={FLAME} />Hot this week</>}
           note="The 5 homes with the most ratings and comments in the last 7 days."
           rows={hot}
+          seeAll={{ chip: 'hot', filter: 'all', n: hotAll.length }}
           empty="Nothing is hot yet. Rate or comment on a few homes."
         />
         <Section
@@ -109,6 +119,7 @@ export default function Top() {
           note="4.5 stars or more, from at least 3 ratings."
           rows={top}
           ranked
+          seeAll={{ chip: 'high', filter: 'top', n: top.length }}
           emptyTitle="No top homes yet"
           empty="Rate a few homes to see the top list."
           photo={MOOD_PHOTOS.street}

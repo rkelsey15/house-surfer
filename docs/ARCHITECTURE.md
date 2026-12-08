@@ -59,7 +59,7 @@ If the picture does not show, your viewer does not render Mermaid. GitHub does (
 | **Surf** (feed, rate, skip) | `Surf.jsx`, `StarRating`, `TryThisGuide` | `feedSession.js` (shuffled queue and your place, shared with "Next house"), `GuideContext.jsx` | `feed` |
 | **Home page and comments** | `HomePage.jsx` (threads, composer, "Next house", "Saved" bar) | `CommentsContext.jsx`, `RatingsContext.jsx`, `sampleData.js`, `commentRule.js` (rate before you comment: new top-level comments need a rating on that home; replies and edits do not) | `moderation` |
 | **Moderation** (block comments about people) | the composer in `HomePage.jsx` | `moderation.js`, word lists in `moderation-words.js` | `moderation` |
-| **Map and list** | `MapScreen.jsx` | `homeStats.js`, `rules.js` (gold, hot, week thresholds), `pins.js` (pin shapes, the filter chips and which homes pass them) | `a11y`, `top` |
+| **Map and list** | `MapScreen.jsx` | `homeStats.js` (hook) over `statsCore.js` (the stats maths, no React), `rules.js` (**the one chip definition table**: gold, hot, week and the rest), `pins.js` (pin shapes, the filter chips, their one-line rules and which homes pass them), `mapIntent.js` (Top's "See all") | `a11y`, `top` |
 | **Snap a house** | `Snap.jsx` | `imageTools.js` (shrink and strip GPS), `nearest.js`, `photoDb.js`, `PhotosContext.jsx` | `snap` |
 | **Top** | `Top.jsx` | `top.js` (same rules as the map) | `top` |
 | **Profile** (comments, activity, badges, settings, credits, Reset demo) | `Profile.jsx` (latest 5 of each list), `ProfileList.jsx` (routes `/profile/comments` and `/profile/activity`: everything, grouped by day, 20 at a time) | `profileLists.js` (incl. `groupByDate`), `demo.js`, `credits.js` (mood and sample photo credits), `houseGeometry.js` (roofs, door spans, fence gaps), `stockCovers.js` (which homes get a sample photo; the cover order) | `profile`, `credits` |
@@ -101,7 +101,7 @@ There are no owner or resident names anywhere, ever. `walk`, `places` and `hill`
 | `hs.events` | `[{ name, at, handle, ...fields }]`, newest 2,000 kept. Never holds comment text, photos or location |
 | `hs.theme` | `"system"`, `"light"` or `"dark"` |
 | `hs.guide` | `{ dismissed, done: { rate3, comment, moderation, map } }` |
-| `hs.map_pins` | Which map filter chips are on: an array of `unrated`, `low`, `mid`, `high`, `hot`, `week`. **Default (nothing saved) is `high`, `hot`, `week`** (770 homes) plus any home you rated; "All" turns all six on. Filters both the map and the List |
+| `hs.map_pins` | Which map filter chips are on: an array of `unrated`, `low`, `mid`, `high`, `hot`, `week`, `mine`. **Default (nothing saved) is `high`, `hot`, `week`**; "All" turns all seven on. A home shows when it meets any chip that is on (rules in `rules.js`; no exception for homes you rated, use `mine`). A choice saved before `mine` existed has it off. Filters both the map and the List. Top's "See all (N)" writes `[chip]` here |
 | `hs.featured_badge` | One badge id: the earned badge the visitor features next to their handle. Not saved until they pick; if it is missing, or no longer earned, the default is used (Surfer Elite if earned, else the first earned). Cleared by Reset demo |
 | `hs.avatar` | One avatar id (`teal`, `green`, `blue`, `purple`, `coral`, `amber`, `pink`, `slate`); anything else means `teal`. Cleared by Reset demo |
 

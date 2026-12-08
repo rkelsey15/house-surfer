@@ -7,6 +7,8 @@ import StarRating from '../components/StarRating.jsx'
 import { useComments, MAX_COMMENT_LENGTH } from '../lib/CommentsContext.jsx'
 import { useGuide } from '../lib/GuideContext.jsx'
 import { useHomes } from '../lib/HomesContext.jsx'
+import { SAVED_HIDDEN_TEXT } from '../lib/pins.js'
+import { useRatedHidden } from '../lib/useRatedHidden.js'
 import { usePhotos } from '../lib/PhotosContext.jsx'
 import { useProfile } from '../lib/ProfileContext.jsx'
 import { useRatings } from '../lib/RatingsContext.jsx'
@@ -186,6 +188,8 @@ function HomePageFor({ id }) {
   const navigate = useNavigate()
   const { homes, status } = useHomes()
   const { ratings, rate } = useRatings()
+  // True when the chips on the Map would hide this home now that it is rated (and Mine is off).
+  const hiddenOnMap = useRatedHidden(homes, id)
   const { comments, likes, addComment, editComment, deleteComment } = useComments()
   // Opened from Surf: offer "Next house" (the next one in the feed). After a rating or a
   // comment saves, "Saved" appears with a Next house button right there.
@@ -381,10 +385,17 @@ function HomePageFor({ id }) {
         <>
           <div className="saved-spacer" aria-hidden="true" />
           <div className="saved-bar" role="status">
-            <span className="saved-text">
-              <CheckIcon />
-              Saved<span className="sr-only">: your {saved}</span>
-            </span>
+            {saved === 'rating' && hiddenOnMap ? (
+              <span className="saved-text long">
+                <CheckIcon />
+                {SAVED_HIDDEN_TEXT}
+              </span>
+            ) : (
+              <span className="saved-text">
+                <CheckIcon />
+                Saved<span className="sr-only">: your {saved}</span>
+              </span>
+            )}
             {fromFeed && (
               <button className="btn pri" onClick={goNext}>
                 Next house<ArrowRightIcon />

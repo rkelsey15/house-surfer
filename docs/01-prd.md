@@ -109,8 +109,8 @@ P0 ships in V1 (the proof of concept), P1 in V2, and P2 in V3 or later. See Mile
 | P0 | Comments | Threaded replies; like a comment |
 | P0 | Comments | Edit (marked "edited") or delete your own comments |
 | P0 | Feed | One home at a time, rate then next; mobile-first layout |
-| P0 | Map | Map with pins (green 4+ stars, orange hot this week, gray unrated) and a list view on web |
-| P0 | Search and filter | Search by street; filter top rated, unrated, style tags |
+| P0 | Map | Map with pins and a list view on web. A filter chip for every rule in "Map filter chips: one set of rules" below (Unrated, Under 3.5, 3.5 and up, Gold, Hot, Home of the week, Mine); the map opens on Gold, Hot and Home of the week |
+| P0 | Search and filter | Search by street; filter by the map chips, Top rated, Unrated and style tags. The chips, Top rated and Unrated use the same rules as the Top screen |
 | P0 | Photos | Upload a sidewalk photo; first approved photo becomes the cover; illustration until then |
 | P0 | Safety | Every comment and photo is screened before posting; report button |
 | P0 | Profile | Handle, one of 8 built-in house avatars, karma (private), homes rated, comments, recent activity |
@@ -125,6 +125,28 @@ P0 ships in V1 (the proof of concept), P1 in V2, and P2 in V3 or later. See Mile
 | P2 | Homeowner | Claim a home to reply as owner, or hide it |
 | P2 | Discovery | Personalized "homes to rate next" |
 | P2 | Points | Rename karma to something house-themed (later option; the name stays "karma" for now) |
+
+### Map filter chips: one set of rules
+
+The map's filter chips and the Top screen use **one set of rules**, written in code in `src/lib/rules.js` (same table in the comments there). **A chip is defined by its rule, not by how the pin looks.** A home shows under **every** chip whose rule it meets, so the Home of the week home also shows under Gold (when it meets the gold rule) and under Hot. The pin picture is a separate thing: one shape per home, chosen by priority (crown, then gold, then 3.5 and up, then under 3.5, then unrated), so a home never draws twice.
+
+| Chip | A home meets it when (shown on screen as) | Same as on Top |
+| --- | --- | --- |
+| Unrated | No ratings yet. | none |
+| Under 3.5 | Average under 3.5 stars. | none |
+| 3.5 and up | Average 3.5 or more, not Gold yet (Gold needs 3 ratings). | none |
+| Gold | Average 4.5 or more from at least 3 ratings. | Top rated list |
+| Hot | 2 or more ratings or comments in the last 7 days. | Hot this week list |
+| Home of the week | The hot home with the best average (at least 3 ratings). A tie goes to the home with more ratings. | Home of the week card |
+| Mine | Homes you rated. | none |
+
+- **Counts agree.** The number of homes behind Gold, Hot and Home of the week equals the Top rated list, the Hot this week list and the Home of the week card. A test checks this on the sample data, with and without ratings from the visitor.
+- **"3.5 and up" is not a range.** Unrated, Under 3.5, 3.5 and up and Gold never overlap and together cover every home (4.8 from 2 ratings is "3.5 and up" until a third rating makes it Gold). Hot, Home of the week and Mine can overlap with those and with each other.
+- **Several chips on** means a home shows when it meets **any** of them.
+- **No exception for your own ratings.** A home you rated is hidden like any other unless a chip it meets is on. **Mine** (off by default) shows only the homes you rated. After you rate a home the chips hide, the app says "Saved. Turn on Mine to see your rated homes."
+- **Default:** Gold, Hot and Home of the week. A choice saved on an earlier visit is kept as it was, with Mine off.
+- **See the rule:** tap, focus (Tab) or hover a chip and its one-line rule shows under the chips ("Hot: 2 or more ratings or comments in the last 7 days."). Screen readers read it as the chip's description. Chips stay 44 px.
+- **Top "See all (N)"** on Hot this week and Top rated opens the Map List with just that chip on; N is the count for that chip.
 
 ### Trust, safety and privacy
 
@@ -413,7 +435,7 @@ V1 matched the plan, with nine changes made while reviewing each step. Each one 
 | Wording | "Takes" | "Comments" | Clearer for first-time users |
 | Replies | Threaded | One level deep in the UI; the data supports any depth | Deep threads get cramped on phones |
 | Delete | Remove the comment | Soft delete (`deleted_at`); shows "\[deleted\]" if it has replies | Keeps replies and history intact |
-| Pin colors | Green, orange, gray | Hollow gray = unrated, blue = under 3.5, green = 3.5 to 4.4, gold = 4.5+ with 3+ ratings, flame = hot, purple crown = home of the week | Gold has to be earned; red and orange read as "bad" |
+| Pin colors | Green, orange, gray | Pin picture, one per home by priority: purple diamond with crown = home of the week, gold star = 4.5+ from 3+ ratings, green square = 3.5 and up (not Gold yet), blue circle = under 3.5, hollow gray circle = unrated, flame badge = hot. Chips are defined by rules, not by these pictures (see "Map filter chips: one set of rules") | Gold has to be earned; red and orange read as "bad" |
 
 The app also locks the handle after sign-up, and git commits use a GitHub noreply address so no personal email is public.
 

@@ -208,6 +208,25 @@ These stories are **not part of the demo build**. They are written now so the wo
 
 ---
 
+## 11. Map chips and Top use the same rules
+
+**Story 11.** As a visitor, I want every chip on the map to mean exactly what it says, and the Top screen to agree with it, so a number or a list never contradicts the map. The rules are in `docs/01-prd.md` ("Map filter chips: one set of rules") and `src/lib/rules.js`.
+
+- **11.1** Given any home, when I switch a chip on, then the home shows if it meets that chip's rule, whatever its pin looks like. The Home of the week home also shows under Gold (when it is 4.5 or more from at least 3 ratings) and under Hot.
+- **11.2** Given the chips, then they read Unrated, Under 3.5, 3.5 and up, Gold, Hot, Home of the week, Mine. "3.5 and up" means average 3.5 or more and not Gold yet (4.8 from 2 ratings is "3.5 and up"); its screen reader name is "Homes rated 3.5 and up".
+- **11.3** Given several chips are on, then a home shows when it meets any one of them. Given none are on, then no homes show.
+- **11.4** Given I rated a home, when no chip it meets is on (Mine is off), then it is hidden like any other home. There is no exception for my own ratings.
+- **11.5** Given the Mine chip, then it is off by default, has the screen reader name "Mine, homes I rated" with its state, and shows only the homes I rated. It filters the map and the List.
+- **11.6** Given I had a saved chip choice from an earlier visit, when the app opens, then the choice is kept as it was and Mine is off.
+- **11.7** Given a first visit, then the map shows Gold, Hot and Home of the week only (1,829 of 13,028 homes in the three-neighborhood data).
+- **11.8** Given the Top screen, then "Hot this week" and "Top rated" each end with "See all (N)", where N equals the number of homes the map shows when only that chip is on. Tapping it opens the Map List with just that chip on (Top rated also sets the Top rated filter). The rest of the Top layout is unchanged.
+- **11.9** Given I rate a home that the current chips hide, then the app says "Saved. Turn on Mine to see your rated homes." (on the home page Saved bar and on Surf). It does not say it when Mine is on or a chip the home meets is on.
+- **11.10** Given a chip, when I tap it, focus it with the keyboard or hover it, then its one-line rule shows under the chips (for example "Hot: 2 or more ratings or comments in the last 7 days."), and screen readers read the rule as the chip's description.
+- **11.11** Given the sample data, then the count behind Gold equals the Top rated list, Hot equals Hot this week, and Home of the week equals the one crowned home, with and without ratings and comments from the visitor (an automated test checks this).
+- **11.12** Given any of the above, then every chip and "See all" button is 44 px tall, works by keyboard, and nothing scrolls sideways at about 390 px and 1280 px in light and dark mode.
+
+---
+
 ## Written deliverables (docs only, no code)
 
 **D1. PRD Appendix G, "Path to a real launch."**

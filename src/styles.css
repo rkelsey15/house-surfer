@@ -454,7 +454,9 @@ h1.addr { font-size: var(--fs-h1); line-height: 1.2; letter-spacing: -0.02em; }
 .pin-chip-check { width: 14px; height: 14px; display: inline-flex; flex: none; }
 .pin-chip-check svg { width: 100%; height: 100%; }
 .pin-chip:not(.on) { color: var(--muted); }
-.pin-chip:not(.on) .legend-pin, .pin-chip:not(.on) .legend-badge { opacity: .45; }
+.pin-chip:not(.on) .legend-pin, .pin-chip:not(.on) .legend-badge, .pin-chip:not(.on) .legend-person { opacity: .45; }
+.legend-person { width: 18px; height: 18px; display: inline-flex; flex: none; }
+.legend-person svg { width: 100%; height: 100%; }
 .chip:disabled { opacity: .5; }
 .pinfilter-note { margin-top: var(--s1); }
 .chip { font: inherit; font-size: var(--fs-small); font-weight: 600; min-height: 44px; border: 1px solid var(--control-line); border-radius: var(--r-ctl); padding: 0 var(--s4); color: var(--muted); background: none; }
@@ -662,6 +664,11 @@ h1.addr { margin-bottom: var(--s1); }
   box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
 }
 .saved-text { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 700; color: var(--brand); }
+.saved-text.long { font-size: var(--fs-small); line-height: 1.3; align-items: flex-start; min-width: 0; }
+.saved-bar .btn { white-space: nowrap; flex: none; }
+.saved-text.long .ico { margin-top: 1px; flex: none; }
+.rate-note { margin: 0; }
+.rate-note p { margin: var(--s2) 0 0; }
 .saved-text .ico { width: 18px; height: 18px; }
 @media (min-width: 900px) { .saved-bar { bottom: var(--s5); } }
 

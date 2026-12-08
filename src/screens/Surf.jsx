@@ -6,6 +6,8 @@ import TryThisGuide from '../components/TryThisGuide.jsx'
 import StarRating from '../components/StarRating.jsx'
 import { useGuide } from '../lib/GuideContext.jsx'
 import { useHomes } from '../lib/HomesContext.jsx'
+import { SAVED_HIDDEN_TEXT } from '../lib/pins.js'
+import { useRatedHidden } from '../lib/useRatedHidden.js'
 import { useRatings } from '../lib/RatingsContext.jsx'
 import { MOOD_PHOTOS } from '../lib/credits.js'
 import { factsLine, typeLine } from '../lib/format.js'
@@ -23,6 +25,8 @@ export default function Surf() {
 
   // Built once when homes load (shared with the home page's "Next house").
   const queue = useMemo(() => getQueue(homes, ratings), [homes]) // eslint-disable-line react-hooks/exhaustive-deps
+  // True when the Map's chips would hide this home now that it is rated (and Mine is off).
+  const hiddenOnMap = useRatedHidden(homes, queue[pos]?.id)
 
   if (status === 'loading') return <p className="muted center">Loading homes…</p>
   if (status === 'error') return <p className="blocked">Could not load homes: {error}</p>
@@ -60,6 +64,8 @@ export default function Surf() {
 
         <p className="rate-label">{mine ? `You gave it ${mine} star${mine > 1 ? 's' : ''}` : 'What do you think of this house?'}</p>
         <StarRating value={mine} onChange={(n) => rate(home.id, n)} />
+        {/* A status region that is always there, so a screen reader announces the text when it appears. */}
+        <div className="rate-note" role="status">{mine > 0 && hiddenOnMap && <p className="muted center small">{SAVED_HIDDEN_TEXT}</p>}</div>
 
         <div className="feed-actions">
           <button className="btn" onClick={next}>Skip</button>

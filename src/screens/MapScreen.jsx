@@ -11,7 +11,9 @@ import { pinKind, useHomeStats } from '../lib/homeStats.js'
 import { FLAME, CROWN } from '../lib/badges.js'
 import { factsLine, ratingText, typeLine } from '../lib/format.js'
 import { MAP_START_CENTER, mapStartZoom } from '../lib/neighborhood.js'
-import { CheckIcon, CloseIcon } from '../components/Icons.jsx'
+import { CheckIcon, CloseIcon, ProfileIcon } from '../components/Icons.jsx'
+import { clearMapIntent, peekMapIntent } from '../lib/mapIntent.js'
+import { isGold, isUnrated } from '../lib/rules.js'
 import { prefersReducedMotion } from '../lib/a11y.js'
 import { DEFAULT_PIN_FILTER, PIN_COLORS, PIN_FILTERS, PIN_FILTER_KEYS, cleanPinFilter, isDefaultPinFilter, passesPinFilter, pinFilterName, pinShape, pinStyle, shapePoints } from '../lib/pins.js'
 import { useStoredState } from '../lib/useStoredState.js'
@@ -184,11 +186,17 @@ function PinIcon({ kind }) {
   )
 }
 
-// The pin filter: one toggle chip per pin type, drawn with its pin shape, so it doubles as the
-// map key. A chip is a button whose name says its state ("Gold homes, shown"). A check mark
-// (not only color) shows which are on. The same choice filters the map and the List.
+// The pin filter: one toggle chip per rule (rules.js has the table), drawn with its pin shape, so it
+// doubles as the map key. A chip is a button whose name says its state ("Gold homes, shown"); a check
+// mark (not only color) shows which are on. A home shows under EVERY chip whose rule it meets. The same
+// choice filters the map and the List. Each chip's one-line rule is read by screen readers as its
+// description (aria-describedby) and shown in the line under the chips when a chip is tapped,
+// focused or hovered, so it works by touch, keyboard and mouse.
 function PinFilter({ on, setOn, shown, total }) {
+  const [ruleKey, setRuleKey] = useState(null)
   const toggle = (key) => setOn((cur) => (cur.includes(key) ? cur.filter((k) => k !== key) : PIN_FILTER_KEYS.filter((k) => k === key || cur.includes(k))))
+  const active = PIN_FILTERS.find((f) => f.key === ruleKey)
+  const idle = isDefaultPinFilter(on) ? 'Showing top homes. Tap All to see every house.' : 'Tap a chip to see its rule.'
   return (
     <>
     <div className="chips pinfilter" role="group" aria-label="Pin types to show">
@@ -200,16 +208,34 @@ function PinFilter({ on, setOn, shown, total }) {
       {PIN_FILTERS.map((f) => {
         const isOn = on.includes(f.key)
         return (
-          <button key={f.key} className={isOn ? 'chip pin-chip on' : 'chip pin-chip'} aria-label={pinFilterName(f, isOn)} onClick={() => toggle(f.key)}>
+          <button
+            key={f.key}
+            className={isOn ? 'chip pin-chip on' : 'chip pin-chip'}
+            aria-label={pinFilterName(f, isOn)}
+            aria-describedby={'pinrule-' + f.key}
+            onClick={() => {
+              toggle(f.key)
+              setRuleKey(f.key)
+            }}
+            onFocus={() => setRuleKey(f.key)}
+            onMouseEnter={() => setRuleKey(f.key)}
+          >
             <span className="pin-chip-check" aria-hidden="true">{isOn && <CheckIcon />}</span>
             {f.kind && <PinIcon kind={f.kind} />}
             {f.badge && <i className="legend-badge" aria-hidden="true" dangerouslySetInnerHTML={{ __html: f.badge === 'crown' ? CROWN : FLAME }} />}
+            {f.icon === 'person' && <span className="legend-person" aria-hidden="true"><ProfileIcon /></span>}
             {f.label}
           </button>
         )
       })}
+      {PIN_FILTERS.map((f) => (
+        <span key={f.key} id={'pinrule-' + f.key} className="sr-only">{f.rule}</span>
+      ))}
     </div>
-    {isDefaultPinFilter(on) && <p className="muted small pinfilter-note">Showing top homes. Tap All to see every house.</p>}
+    {/* Sighted users see the rule here. Screen readers already get it from aria-describedby, so it is hidden from them while a rule shows. */}
+    <p className="muted small pinfilter-note" aria-hidden={active ? 'true' : undefined}>
+      {active ? `${active.label}: ${active.rule}` : idle}
+    </p>
     </>
   )
 }
@@ -220,7 +246,11 @@ export default function MapScreen() {
   const { homes, status, error } = useHomes()
   const stats = useHomeStats(homes)
   const { ratings } = useRatings()
-  const [ui, setUi] = useState(() => session.ui)
+  // Opened from Top's "See all (N)": show the List, with the chip Top just saved (hs.map_pins, read below).
+  const intent = useRef(undefined)
+  if (intent.current === undefined) intent.current = peekMapIntent()
+  useEffect(() => clearMapIntent(), [])
+  const [ui, setUi] = useState(() => (intent.current ? { ...session.ui, query: '', style: 'all', selected: null, filter: intent.current.filter, view: intent.current.view } : session.ui))
   // Which pin types are shown (the chips). Remembered across visits.
   const [pinOn, setPinOn] = useStoredState('hs.map_pins', DEFAULT_PIN_FILTER, cleanPinFilter)
   const [focus, setFocus] = useState(null)
@@ -240,9 +270,10 @@ export default function MapScreen() {
       if (!s) return false
       if (q && !h.address.toLowerCase().includes(q)) return false
       if (ui.style !== 'all' && h.style !== ui.style) return false
-      if (!passesPinFilter(pinKind(s), s.hot, pinOn, !!ratings[h.id])) return false
-      if (ui.filter === 'top') return ['high', 'week'].includes(pinKind(s))
-      if (ui.filter === 'unrated') return s.count === 0
+      if (!passesPinFilter(s, pinOn, !!ratings[h.id])) return false
+      // "Top rated" and "Unrated" use the same rules as the Gold and Unrated chips (and the Top screen).
+      if (ui.filter === 'top') return isGold(s)
+      if (ui.filter === 'unrated') return isUnrated(s)
       return true
     })
     // Top rated: best first. Otherwise: by street.
