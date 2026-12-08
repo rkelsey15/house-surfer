@@ -64,6 +64,21 @@ Sections 1 to 7 are pushed (Nov 22).
 | Seed photos and a demo video with captions, case study, README polish | To do |
 | V2 (Supabase, logins, Claude moderation) | Paper design only, not built |
 
+## Scaling to more neighborhoods: docs only (Dec 8, committed, not pushed)
+No code changed in this commit. Written down so it is ready when the demo grows:
+- **PRD:** new section "Scaling to more neighborhoods (V2 or later, not built)" after "Map at city scale": clustering vs loading by area (which problem each fixes), pipeline change and loading/error states, accessibility (bubble labels, List view stays the keyboard alternative, filters before clustering), the trigger (about 4 neighborhoods, about 20,000 homes or about 7 to 8 MB raw), and backend only at city-wide scale
+- **User stories:** new section 10 in `docs/02-user-stories.md` (10.1 clustering, 10.2 loading by area, 10.3 the trigger), each with Given/When/Then criteria, marked not part of the demo build
+- **ARCHITECTURE:** new "What would change at scale" section
+- **DECISIONS:** clustering and loading by area are V2, with the why
+- **Not done or not checked:** the trigger numbers are planning estimates, not measured on a phone; the stories have no tests because nothing is built
+
+## Magnolia and Fremont: IN PROGRESS, not finished, not committed (Dec 8)
+Asked for: add Magnolia and Fremont next to Queen Anne (no picker). Where it stands:
+- **Done (uncommitted edits to scripts only):** `scripts/build-homes.mjs` now reads three outlines (Queen Anne and Magnolia from the 20-district atlas layer, Fremont from the finer `nma_nhoods_sub` layer, `S_HOOD='Fremont'`), tags each home with `neighborhood`, and fuzzes each pin inside its own outline. `scripts/walkability.mjs` now remembers the area of its saved OpenStreetMap file and downloads again if the area grows (the old cache ignored area and would have left the new homes with no walk scores)
+- **Seen on the run:** 16,627 parcel rows matched across the three areas, 16,233 parcels with a house-type building (this is before dropping homes with no address or living area, so it is not the final home count)
+- **Blocked:** the OpenStreetMap download (Overpass) returned HTTP 502 on both servers for about 3 minutes, so the run stopped before writing. **`public/data/homes.json` is unchanged** (still Queen Anne only). Rerun `npm run data` when Overpass is back
+- **Not started:** home counts and file size per neighborhood, the 8 MB check, the app text changes ("Queen Anne" in Profile, Map search, Snap), the map check at 390 px, highlights per neighborhood, tests, and the Credits and docs changes
+
 ## Home highlights (Dec 8, pushed)
 Second job of the day, one commit. Rules kept: no owner names, block-level addresses, no prices. Checked at 390 and 1280 px, light and dark (headless Edge, a home with 3 chips plus the Walkability and Steep hill tags, one with 1 chip, one with none): no sideways scroll. 241 tests pass, build passes.
 - **Columns checked first.** Exist: ResBldg `Stories`, `SqFtOpenPorch`, `SqFtEnclosedPorch`, `SqFtDeck`, four fireplace counts, `SqFtFinBasement`, `DaylightBasement`, `SqFtGarageAttached`, `SqFtGarageBasement`, `YrRenovated`, `BrickStone` (percent); Parcel `SqFtLot`, `SeattleSkyline`, `PugetSound`, `Olympics`, `MtRainier`, `LakeWashington`, `Cascades`, `SmallLakeRiverCreek`. **Missing:** a Lake Union view (the county has no such column; chip says "Lake or creek view"), where a porch is ("front" is not claimed), and a daylight basement size (only yes or no)
@@ -259,7 +274,7 @@ Written into `docs/01-prd.md` (requirements table, V2, Future ideas, Risks, Open
 
 ## Open questions
 - Which image moderation approach for profile photos, if upload is ever built? (later V2)
-- Which neighborhood is second?
+- ~~Which neighborhood is second?~~ Magnolia and Fremont chosen Dec 8 (in progress, see above)
 - Moderation word lists are a starter set. Does Ryan want to review `src/lib/moderation-words.js` before the demo goes out?
 
 ## Known loose ends

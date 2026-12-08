@@ -335,6 +335,36 @@ Today the map draws every Queen Anne house (about 5,400 pins) on one canvas, whi
 
 Not decided: whether clustering runs in the browser (fine up to tens of thousands of pins) or on the server (needed at city scale), and which map library handles it. The List view stays the full, screen-reader-friendly alternative to the map at any scale.
 
+### Scaling to more neighborhoods (V2 or later, not built)
+
+V1 stays one static `homes.json` with every pin drawn at once. That is right for a few neighborhoods. This section says what to build when it stops being right, and when. Nothing here is built or scheduled. It is the concrete, nearer step before "Map at city scale" above.
+
+**Two different problems, two different fixes.** Clustering and loading by area are not the same thing, and one does not cure the other.
+
+| Problem a visitor feels | What causes it | Fix |
+| --- | --- | --- |
+| The map lags when panning or zooming | Too many pins drawn at once | Pin clustering |
+| The first screen takes a long time to appear | `homes.json` is too big to download up front | Loading by area |
+
+**1. Pin clustering (Leaflet.markercluster or similar).** Zoomed out, nearby pins merge into a numbered bubble ("312"). Zooming in or tapping a bubble splits it into smaller bubbles and then single pins. It fixes map lag. It does **not** reduce download size: the browser still has every home in memory.
+
+**2. Loading by area.** Instead of one big file, the data pipeline writes one small file per neighborhood (or per map tile), and the app loads a file only when the visitor opens that area or pans to it.
+- **Pipeline change:** the data script writes many small files plus a tiny index (neighborhood name, outline or bounding box, file name, home count). The `homes.json` shape stays the same inside each file, and `useHomes()` stays the only way the app reads homes (project rule 7), so screens do not change how they ask for data.
+- **New states to design:** a loading state while an area downloads (skeleton or "Loading Fremont…"), an error state with a Retry button if it fails, and an empty state for an area with no homes. Search, Top and Surf must say clearly when they cover only the areas loaded so far, or load every area they need.
+- **Fixes first-load time, not lag.** It pairs with clustering: load by area to get on screen quickly, cluster to keep the map smooth once many areas are open.
+
+**3. Accessibility.**
+- Every bubble needs a text label that says what it is, such as "312 homes, zoom in to see them", and must be reachable and usable by keyboard.
+- The **List view stays the keyboard and screen-reader alternative** to the map at any scale, as it is today. Clustering must not become the only way to reach a home.
+- **Filters apply before clustering.** The pin filter chips, search and style filters run first, then the survivors are clustered, so a bubble's number counts only homes that are switched on. The "Showing N of M" line must match what the bubbles add up to.
+- The count in a bubble is a number, not only a color, so it still works for people who cannot tell pin colors apart (see Accessibility above).
+
+**4. Trigger: when to build this.** Build clustering and loading by area when the demo goes past **about 4 neighborhoods**, **about 20,000 homes**, or **about 7 to 8 MB of raw `homes.json`**, whichever comes first. Until then the single file is simpler and works. The size trigger is the one that matters most for first-load time; the home-count trigger is the one that matters most for map smoothness. Measure both on a phone-sized screen (about 390 px wide) before and after.
+
+**5. Backend: only at city-wide scale.** Everything above works with static files on GitHub Pages and no server. A backend (queries by bounding box from a database with a spatial index, "Search this area") is needed only at city-wide scale, and it arrives together with the V2 database and logins, not before. See "Map at city scale" above for those later ideas.
+
+Decision recorded in `docs/DECISIONS.md`: clustering and loading by area are V2, not V1.
+
 ## Risks and open questions
 
 | Risk | Mitigation |

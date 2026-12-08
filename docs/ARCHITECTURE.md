@@ -128,6 +128,14 @@ If you need this app on another stack (Next.js, native, anything):
 4. **Rebuild screen by screen,** in the order of the user stories (demo framing, guide, moderation, Snap, Top, Profile, stats), checking each criterion at about 390 px wide and 1280 px wide, in light and dark mode. Stop when every criterion passes.
 5. **Keep the product rules** (see `CONTRIBUTING.md`): talk about the house, block-level addresses, anonymous handles, free public data only, houses only.
 
+## What would change at scale
+
+Today one static `homes.json` holds every home and the map draws every pin at once. That is fine for a few neighborhoods. Past about 4 neighborhoods, about 20,000 homes or about 7 to 8 MB raw, two changes are planned (PRD "Scaling to more neighborhoods", stories in `docs/02-user-stories.md` section 10). Neither is built.
+
+- **Pin clustering** (Leaflet.markercluster or similar) fixes map lag, not download size. Filters must run before clustering so bubble counts are right; bubbles need text labels; the List view stays the keyboard alternative. The pin drawing in `MapScreen.jsx` and the filter rules in `pins.js` are the places it touches.
+- **Loading by area** fixes first-load time. `scripts/build-homes.mjs` would write one small file per neighborhood plus an index, and `useHomes()` would load files on demand with loading and error states. Because every screen already goes through `useHomes()`, the screens should not need to change how they ask for homes. Update the `homes.json` row in "The data contract" when this happens.
+- **A backend** is needed only at city-wide scale, together with the V2 database.
+
 ## Things that surprise people
 
 - **No backend.** "Other people" are made up (`sampleData.js`). Two visitors never see each other.

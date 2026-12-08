@@ -179,6 +179,35 @@ The rule: a home has three actions. **Skip** (no rating, no comment), **Rate it 
 
 ---
 
+## 10. Scaling to more neighborhoods (V2 or later, not built)
+
+These stories are **not part of the demo build**. They are written now so the work is ready when a trigger in the PRD ("Scaling to more neighborhoods") is hit: about 4 neighborhoods, about 20,000 homes, or about 7 to 8 MB of raw `homes.json`. Check each at about 390 px and 1280 px, in light and dark mode.
+
+**Story 10.1.** As a visitor on a phone, I want the map to stay smooth when many neighborhoods are loaded, so I can pan and zoom without lag.
+
+- **10.1.1** Given the map is zoomed out, when many homes are close together, then they show as one numbered bubble with a count of homes, not as separate pins.
+- **10.1.2** Given I zoom in or tap a bubble, then it splits into smaller bubbles and then single pins, and the map still pans and zooms smoothly at about 390 px wide with every neighborhood loaded.
+- **10.1.3** Given a pin filter chip is off, or search or a style filter is set, when bubbles are drawn, then those filters were applied first, so each bubble counts only homes that match, and "Showing N of M" equals the sum of the bubbles and single pins.
+- **10.1.4** Given a bubble, then it has a text label such as "312 homes, zoom in to see them", can be reached and opened by keyboard, and its meaning does not depend on color.
+- **10.1.5** Given I use only a keyboard or a screen reader, then the List view still reaches every home that matches my filters, whether or not clustering is on.
+
+**Story 10.2.** As a visitor, I want the first screen to appear quickly even when the app covers many neighborhoods, so I am not waiting on data I did not ask for.
+
+- **10.2.1** Given the data pipeline runs, then it writes one small data file per neighborhood (or map tile) plus a small index, and each file keeps the same home shape as today's `homes.json`, with no owner names, block-level addresses only, fuzzed pins and no prices.
+- **10.2.2** Given I open the app, then it downloads only the index and the areas I need first, and the first screen is usable before other areas finish.
+- **10.2.3** Given I open or pan to an area that is not loaded yet, then a loading state shows, and the area appears when its file arrives.
+- **10.2.4** Given an area file fails to download, then an error message with a Retry button shows for that area, and the areas already loaded keep working.
+- **10.2.5** Given a screen only covers the areas loaded so far (for example Top or search), then it says so, or loads the areas it needs. It never shows a count that silently leaves areas out.
+- **10.2.6** Given any screen needs homes, then it reads them through `useHomes()` only (project rule 7), never by fetching a data file directly.
+
+**Story 10.3.** As the product owner, I want a clear rule for when to build this, so we do not add the complexity early.
+
+- **10.3.1** Given the demo has more than about 4 neighborhoods, more than about 20,000 homes, or about 7 to 8 MB of raw `homes.json`, then clustering and loading by area move from "not built" to the next build.
+- **10.3.2** Given the work is built, then the first-load time and the map's smoothness at 390 px wide are measured before and after and written in STATUS.md.
+- **10.3.3** Given the app stays on static files, then it needs no backend. A backend arrives only at city-wide scale, together with the V2 database.
+
+---
+
 ## Written deliverables (docs only, no code)
 
 **D1. PRD Appendix G, "Path to a real launch."**
