@@ -64,7 +64,7 @@ Sections 1 to 7 are pushed (Nov 22).
 | Seed photos and a demo video with captions, case study, README polish | To do |
 | V2 (Supabase, logins, Claude moderation) | Paper design only, not built |
 
-## Rule line is now a pill (Dec 8, committed, **not pushed yet**)
+## Rule line is now a pill (Dec 8, pushed)
 Rules kept (houses only, block-level addresses, 44 px chips, light and dark, mobile first). **271 tests pass** (265 before; 6 new in `tests/ruleline.test.js`, one old test rewritten in `tests/pinfilter.test.js`), build passes. Checked in headless Edge at 390 and 1280 px, light and dark: tapped every chip on and off, the pill never changed height (60 px at 390, 40 px at 1280), no sideways scroll, chips still 44 px.
 - **Look:** a pill with a 2 px border and a soft tint, 14 px text (`.pinrule` in `src/styles.css`). Teal (`--brand`) when the chip is on, coral when off, plain dashed when nothing has been tapped yet (idle text). Text is ink on the tint: 4.5 to 1 or better in light and dark, also at the peak of the flash (tested)
 - **Words:** bold "Gold, on:" then the rule in lower case, for example "Unrated, off: no ratings yet." The rule words are the same text as the PRD table (`ruleLine` in `src/lib/pins.js`), so Gold reads "Gold, on: average 4.5 or more from at least 3 ratings." (not your wording "4.5 or more with 3 or more ratings"). On or off is read from the live choice, so All and None update the line too
