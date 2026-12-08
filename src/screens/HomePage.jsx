@@ -12,6 +12,7 @@ import { useProfile } from '../lib/ProfileContext.jsx'
 import { useRatings } from '../lib/RatingsContext.jsx'
 import { factsLine, typeLine } from '../lib/format.js'
 import { hillNote, walkChips, walkSummary } from '../lib/walk.js'
+import { highlightLine, homeHighlights } from '../lib/highlights.js'
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, CheckIcon } from '../components/Icons.jsx'
 import { logEvent } from '../lib/events.js'
 import { advanceFeed } from '../lib/feedSession.js'
@@ -239,6 +240,7 @@ function HomePageFor({ id }) {
     )
   }
 
+  const highlights = homeHighlights(home)
   const mine = ratings[id]?.stars ?? 0
   const sample = sampleRating(id)
   const total = sample.count + (mine ? 1 : 0)
@@ -300,6 +302,16 @@ function HomePageFor({ id }) {
         <div className="info">
           <h1 className="addr" tabIndex={-1} ref={titleRef}>{home.address}</h1>
           <div className="facts">{typeLine(home)}</div>
+          {/* Up to 3 highlights from county records, then one line built from them. Outlined,
+              so they never look like the filled Walkability and Steep hill tags below. */}
+          {highlights.length > 0 && (
+            <>
+              <ul className="hl-chips" aria-label="Highlights">
+                {highlights.map((h) => <li key={h.key}>{h.label}</li>)}
+              </ul>
+              <p className="hl-line">{highlightLine(home)}</p>
+            </>
+          )}
           <div className="facts">{factsLine(home)}</div>
           {walkSummary(home) && (
             <div className="walk">

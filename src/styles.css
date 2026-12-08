@@ -284,6 +284,10 @@ h2 { font-size: var(--fs-h2); line-height: 1.25; font-weight: 700; }
 h1.addr { font-size: var(--fs-h1); line-height: 1.2; letter-spacing: -0.02em; }
 .facts { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 /* Walkability: info only, not buttons, so these are not 44 px "chips". */
+/* Home highlights (county records): outlined, so they differ from the filled walk tags. Not buttons. */
+.hl-chips { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
+.hl-chips li { font-size: 12.5px; font-weight: 600; padding: var(--s1) var(--s3); border-radius: 999px; border: 1px solid var(--control-line); background: var(--surface); color: var(--ink); }
+.hl-line { margin: var(--s2) 0 0; font-size: var(--fs-body); line-height: 1.4; color: var(--ink); }
 .walk { margin-top: var(--s3); }
 .walk-score { font-size: var(--fs-body); font-weight: 700; color: var(--ink); }
 .walk-label { color: var(--muted); font-weight: 600; }

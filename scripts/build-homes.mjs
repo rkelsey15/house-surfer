@@ -35,6 +35,7 @@ import { pipeline } from 'node:stream/promises'
 import AdmZip from 'adm-zip'
 import { parse } from 'csv-parse'
 import { loadElevation, gradeAt, STEEP_GRADE } from './elevation.mjs'
+import { highlightFacts } from './highlights.mjs'
 import { getPlaces, makeIndex, countsFor, walkScore } from './walkability.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -324,6 +325,7 @@ async function main() {
   log('Step 3/5: parcel land-use codes (what counts as a house)')
   const parcels = await readCsv('EXTR_Parcel.csv', (r) => centers.has(pinOf(r)))
   const useByPin = new Map(parcels.map((p) => [pinOf(p), num(p.PresentUse)]))
+  const parcelByPin = new Map(parcels.map((p) => [pinOf(p), p])) // lot size and view ratings
   log(`  parcel rows matched: ${parcels.length}`)
 
   log('Step 4/5: building facts')
@@ -395,6 +397,7 @@ async function main() {
       walk: walkScore(nearby),
       places: nearby,
       ...(grade != null && grade >= STEEP_GRADE ? { hill: true } : {}), // only steep homes carry the flag
+      ...highlightFacts(b, parcelByPin.get(pin)), // views, porch, deck, fireplaces, basement, garage, lot... (sparse)
     })
   }
   homes.sort((a, b) => a.address.localeCompare(b.address, 'en', { numeric: true }) || a.id.localeCompare(b.id))
@@ -413,6 +416,8 @@ async function main() {
   const ws = homes.map((h) => h.walk)
   log(`  Walkability: min ${Math.min(...ws)}, median ${[...ws].sort((a, b) => a - b)[ws.length >> 1]}, max ${Math.max(...ws)}`)
   log(`  Steep hill flag: ${homes.filter((h) => h.hill).length} homes (${pct(homes.filter((h) => h.hill).length)})`)
+  const withFacts = homes.filter((h) => h.v || h.porch || h.deck || h.fp || h.bsmt || h.dl || h.gar || h.bgar || h.reno || h.brick)
+  log(`  Highlight facts: ${withFacts.length} homes have at least one of views, porch, deck, fireplace, basement, garage, renovation, brick (${pct(withFacts.length)}); views ${homes.filter((h) => h.v).length}`)
   log(`  Have beds ${pct(homes.filter((h) => h.beds).length)}, baths ${pct(homes.filter((h) => h.baths).length)}, year built ${pct(homes.filter((h) => h.yearBuilt).length)}, last sale ${pct(homes.filter((h) => h.lastSaleYear).length)}`)
 }
 
