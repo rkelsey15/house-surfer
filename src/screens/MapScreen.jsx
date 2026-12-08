@@ -15,7 +15,7 @@ import { CheckIcon, CloseIcon, ProfileIcon } from '../components/Icons.jsx'
 import { clearMapIntent, peekMapIntent } from '../lib/mapIntent.js'
 import { isGold, isUnrated } from '../lib/rules.js'
 import { prefersReducedMotion } from '../lib/a11y.js'
-import { DEFAULT_PIN_FILTER, PIN_COLORS, PIN_FILTERS, PIN_FILTER_KEYS, cleanPinFilter, isDefaultPinFilter, passesPinFilter, pinFilterName, pinShape, pinStyle, shapePoints } from '../lib/pins.js'
+import { DEFAULT_PIN_FILTER, PIN_COLORS, PIN_FILTERS, PIN_FILTER_KEYS, cleanPinFilter, isDefaultPinFilter, passesPinFilter, pinFilterName, pinShape, ruleLine, pinStyle, shapePoints } from '../lib/pins.js'
 import { useStoredState } from '../lib/useStoredState.js'
 
 // A pin that can be a circle, square, diamond or star (see lib/pins.js), drawn on
@@ -190,12 +190,16 @@ function PinIcon({ kind }) {
 // doubles as the map key. A chip is a button whose name says its state ("Gold homes, shown"); a check
 // mark (not only color) shows which are on. A home shows under EVERY chip whose rule it meets. The same
 // choice filters the map and the List. Each chip's one-line rule is read by screen readers as its
-// description (aria-describedby) and shown in the line under the chips when a chip is tapped,
-// focused or hovered, so it works by touch, keyboard and mouse.
+// line ("Gold, on: ...") sits under the chips in a pill for the chip you last tapped or focused (touch
+// and keyboard), and its on or off state is read from the live choice, so All and None update it too.
+// The pill flashes for 600 ms whenever its text changes (not for reduced motion; see styles.css).
+// Screen readers: the pill is hidden from them while it shows a rule, and one polite live region says
+// the same line once. The chips have no separate description, so the rule is never read twice.
 function PinFilter({ on, setOn, shown, total }) {
   const [ruleKey, setRuleKey] = useState(null)
   const toggle = (key) => setOn((cur) => (cur.includes(key) ? cur.filter((k) => k !== key) : PIN_FILTER_KEYS.filter((k) => k === key || cur.includes(k))))
   const active = PIN_FILTERS.find((f) => f.key === ruleKey)
+  const line = active ? ruleLine(active, on.includes(active.key)) : null
   const idle = isDefaultPinFilter(on) ? 'Showing top homes. Tap All to see every house.' : 'Tap a chip to see its rule.'
   return (
     <>
@@ -212,13 +216,11 @@ function PinFilter({ on, setOn, shown, total }) {
             key={f.key}
             className={isOn ? 'chip pin-chip on' : 'chip pin-chip'}
             aria-label={pinFilterName(f, isOn)}
-            aria-describedby={'pinrule-' + f.key}
             onClick={() => {
               toggle(f.key)
               setRuleKey(f.key)
             }}
             onFocus={() => setRuleKey(f.key)}
-            onMouseEnter={() => setRuleKey(f.key)}
           >
             <span className="pin-chip-check" aria-hidden="true">{isOn && <CheckIcon />}</span>
             {f.kind && <PinIcon kind={f.kind} />}
@@ -228,14 +230,16 @@ function PinFilter({ on, setOn, shown, total }) {
           </button>
         )
       })}
-      {PIN_FILTERS.map((f) => (
-        <span key={f.key} id={'pinrule-' + f.key} className="sr-only">{f.rule}</span>
-      ))}
     </div>
-    {/* Sighted users see the rule here. Screen readers already get it from aria-describedby, so it is hidden from them while a rule shows. */}
-    <p className="muted small pinfilter-note" aria-hidden={active ? 'true' : undefined}>
-      {active ? `${active.label}: ${active.rule}` : idle}
-    </p>
+    {/* Sighted users see the rule in this pill (same box size whatever it says, so nothing jumps). The key changes with the text, which replays the flash. */}
+    {line ? (
+      <p key={line.text} className={'pinrule flash ' + (on.includes(active.key) ? 'is-on' : 'is-off')} aria-hidden="true">
+        <strong>{line.lead}</strong> {line.rest}
+      </p>
+    ) : (
+      <p className="pinrule idle">{idle}</p>
+    )}
+    <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{line ? line.text : ''}</p>
     </>
   )
 }

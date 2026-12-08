@@ -60,6 +60,15 @@ export const cleanPinFilter = (saved) => (Array.isArray(saved) ? PIN_FILTER_KEYS
 // Screen reader name for a chip, like "Gold homes, shown".
 export const pinFilterName = (f, isOn) => `${f.name}, ${isOn ? 'shown' : 'hidden'}`
 
+// The rule line under the chips: the chip name and its state in bold, then its rule, like
+// "Gold, on: average 4.5 or more from at least 3 ratings." The words come from `f.rule` (the one
+// text the PRD table also holds), so the line can never drift from the rule.
+export function ruleLine(f, isOn) {
+  const lead = `${f.label}, ${isOn ? 'on' : 'off'}:`
+  const rest = f.rule.charAt(0).toLowerCase() + f.rule.slice(1)
+  return { lead, rest, text: `${lead} ${rest}` }
+}
+
 // Corner points of a polygon pin, centered on (0, 0), for a pin of radius r.
 // Circles have no points (they are drawn with an arc).
 export function shapePoints(shape, r) {

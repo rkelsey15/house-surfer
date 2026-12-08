@@ -145,7 +145,7 @@ The map's filter chips and the Top screen use **one set of rules**, written in c
 - **Several chips on** means a home shows when it meets **any** of them.
 - **No exception for your own ratings.** A home you rated is hidden like any other unless a chip it meets is on. **Mine** (off by default) shows only the homes you rated. After you rate a home the chips hide, the app says "Saved. Turn on Mine to see your rated homes."
 - **Default:** Gold, Hot and Home of the week. A choice saved on an earlier visit is kept as it was, with Mine off.
-- **See the rule:** tap, focus (Tab) or hover a chip and its one-line rule shows under the chips ("Hot: 2 or more ratings or comments in the last 7 days."). Screen readers read it as the chip's description. Chips stay 44 px.
+- **See the rule:** tap or focus (Tab) a chip and a pill under the chips starts with its name and state, then its one-line rule ("Hot, on: 2 or more ratings or comments in the last 7 days."). Teal when the chip is on, coral when off; at least 14 px, text 4.5 to 1 or better in light and dark; the pill flashes for 600 ms when it changes (not with reduced motion); screen readers hear it once through a polite live region. Chips stay 44 px.
 - **Top "See all (N)"** on Hot this week and Top rated opens the Map List with just that chip on; N is the count for that chip.
 
 ### Trust, safety and privacy

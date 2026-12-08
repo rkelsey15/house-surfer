@@ -93,12 +93,11 @@ test('every chip has a one-line rule, and the Hot one reads as asked', () => {
   assert.equal(`Hot: ${PIN_FILTERS.find((f) => f.key === 'hot').rule}`, 'Hot: 2 or more ratings or comments in the last 7 days.')
 })
 
-test('each rule can be read by a screen reader (described-by) and seen by keyboard, touch and mouse', () => {
+test('each rule is shown for the chip last tapped or focused, and read once by a screen reader (live region, no describedby)', () => {
   const src = read('../src/screens/MapScreen.jsx')
-  assert.ok(src.includes("aria-describedby={'pinrule-' + f.key}"))
-  assert.ok(src.includes("id={'pinrule-' + f.key}") && src.includes('className="sr-only"'))
+  assert.ok(!src.includes('aria-describedby'), 'no describedby: the live region is the one spoken copy')
   assert.ok(src.includes('onFocus={() => setRuleKey(f.key)}'), 'keyboard focus shows the rule')
-  assert.ok(src.includes('onMouseEnter={() => setRuleKey(f.key)}'), 'hover shows the rule')
+  assert.ok(!src.includes('onMouseEnter'), 'hover does not change the line (it follows tap and focus only)')
   assert.ok(/onClick=\{\(\) => \{\s*toggle\(f\.key\)\s*setRuleKey\(f\.key\)/.test(src), 'a tap shows the rule')
 })
 
