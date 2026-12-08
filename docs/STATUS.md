@@ -64,7 +64,7 @@ Sections 1 to 7 are pushed (Nov 22).
 | Seed photos and a demo video with captions, case study, README polish | To do |
 | V2 (Supabase, logins, Claude moderation) | Paper design only, not built |
 
-## Scaling to more neighborhoods: docs only (Dec 8, committed, not pushed)
+## Scaling to more neighborhoods: docs only (Dec 8, pushed)
 No code changed in this commit. Written down so it is ready when the demo grows:
 - **PRD:** new section "Scaling to more neighborhoods (V2 or later, not built)" after "Map at city scale": clustering vs loading by area (which problem each fixes), pipeline change and loading/error states, accessibility (bubble labels, List view stays the keyboard alternative, filters before clustering), the trigger (about 4 neighborhoods, about 20,000 homes or about 7 to 8 MB raw), and backend only at city-wide scale
 - **User stories:** new section 10 in `docs/02-user-stories.md` (10.1 clustering, 10.2 loading by area, 10.3 the trigger), each with Given/When/Then criteria, marked not part of the demo build
@@ -72,7 +72,7 @@ No code changed in this commit. Written down so it is ready when the demo grows:
 - **DECISIONS:** clustering and loading by area are V2, with the why
 - **Not done or not checked:** the trigger numbers are planning estimates, not measured on a phone; the stories have no tests because nothing is built
 
-## Magnolia and Fremont added (Dec 8, committed, not pushed)
+## Magnolia and Fremont added (Dec 8, pushed)
 Rules kept: no owner names, block-level addresses, pins fuzzed 25 to 50 m (inside each home's own neighborhood), no prices. No neighborhood picker (as asked). **247 tests pass** (241 before, 6 new in `tests/neighborhood.test.js`), build passes.
 - **How the areas are defined:** Queen Anne and Magnolia are the city's official district outlines; **Fremont is not a district**, so it comes from the city's finer `nma_nhoods_sub` layer (`S_HOOD='Fremont'`). The list is `NEIGHBORHOODS` at the top of `scripts/build-homes.mjs`; a parcel on a shared edge goes to the first one listed
 - **Data:** `homes.json` is **5,939 KB raw (about 5.8 MB), 616 KB gzipped** (was 2,284 KB and 273 KB). Under the 8 MB stop. 16,223 homes in the file, 10 dropped for no usable address. **Houses shown in the app (townhouses hidden): 13,028 = Queen Anne 5,391, Magnolia 5,977, Fremont 1,660** (with townhouses: 6,720, 6,563, 2,940). Queen Anne is unchanged: all 6,720 homes have the same id, pin and walk score as before
