@@ -65,7 +65,7 @@ Sections 1 to 7 are pushed (Nov 22).
 | Seed photos and a demo video with captions, case study, README polish | To do |
 | V2 (Supabase, logins, Claude moderation) | Paper design only, not built |
 
-## Map tuned for a first visit (Dec 8, committed, not pushed)
+## Map tuned for a first visit (Dec 8, pushed)
 Rules kept (houses only, block-level addresses, fuzzed pins, 44 px chips, light and dark, mobile first) and the shared chip rules in `rules.js` are unchanged; only the made-up sample ratings and the crown pin look changed. **278 tests pass** (271 before; 7 new or tightened, below), build passes. Checked in headless Edge at 390 and 1280 px, light and dark, on the default map, with All on and zoomed in on the crown: chips 44 px, no sideways scroll, the crown home on top of every pin.
 - **Sample ratings** (`sampleRating` in `src/lib/sampleData.js`): the average is bell-shaped (2.57 plus two dice of 0.0 to 1.1, range 2.57 to 4.77) instead of flat 2.6 to 4.7. Which homes are rated and how many ratings each has are unchanged
 - **Counts per chip, before and after** (13,028 houses, no visitor activity): Unrated 3,291 and 3,291; Under 3.5 3,901 and 3,666; 3.5 and up 4,351 and 5,603; **Gold 1,485 (11.4%) and 468 (3.6%)**; Hot 404 and 404 (3.1%); Home of the week 1 and 1; Mine 0 and 0. Gold by neighborhood: Queen Anne 182, Magnolia 226, Fremont 60. **Default map: 1,829 before, 847 after**
