@@ -759,3 +759,18 @@ h1.addr { margin-bottom: var(--s1); }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s3); }
 .gallery figure { border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; background: var(--surface); }
 .gallery figcaption { padding: var(--s2) var(--s3); font-size: var(--fs-small); color: var(--muted); }
+
+/* ---------- The 53-second tour (a modal dialog; see components/TourDialog.jsx) ---------- */
+.tour-btn { margin-top: var(--s2); }
+.tour-dialog { margin: auto; padding: 0; border: 1px solid var(--control-line); border-radius: var(--r-card); background: var(--surface); color: var(--ink); width: min(92vw, 460px); max-height: calc(100dvh - 24px); overflow-y: auto; box-shadow: 0 12px 40px rgba(0, 0, 0, .4); }
+.tour-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.tour-inner { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s3) var(--s4) var(--s4); }
+.tour-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.tour-head h2 { font-size: var(--fs-h3); margin: 0; }
+.tour-close { flex: none; }
+/* The video is portrait (1080 x 1920): cap its height so a laptop window never needs scrolling. */
+.tour-video { display: block; width: auto; max-width: 100%; height: auto; max-height: min(64dvh, 640px); margin: 0 auto; border-radius: var(--r-ctl); background: #000; }
+.tour-summary { font-size: var(--fs-small); margin: 0; }
+.tour-note { margin: 0; }
+/* The page behind a modal dialog does not scroll. */
+body:has(dialog.tour-dialog[open]) { overflow: hidden; }

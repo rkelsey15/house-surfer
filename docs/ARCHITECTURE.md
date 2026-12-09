@@ -43,10 +43,10 @@ If the picture does not show, your viewer does not render Mermaid. GitHub does (
 | `src/config.js` | Feature flags (only `showTownhouses`) |
 | `src/styles.css` | All styling. Color, radius, type and spacing **tokens** at the top; light and dark mode |
 | `src/screens/` | One file per screen: `Signup`, `Surf`, `HomePage`, `MapScreen`, `Snap`, `Top`, `Profile`, `ProfileList` (the "See all" pages), `Credits`, `DrawingGallery` (hidden, `#/drawings`), `Stats` |
-| `src/components/` | Shared pieces: `HouseArt` (drawings), `HomeCover` (photo or drawing, with the sample label), `Badge`, `badgeArt` (badge icons, colors and the small `BadgeMark`), `BadgeToast`, `Avatar`, `SurferHandle` (a handle with its featured badge and the surfer card), `DemoMenu`, `StarRating`, `TabBar`, `Logo`, `TryThisGuide`, `MoodImage`, `Icons`, `ProfileRows` (comment and activity rows) |
+| `src/components/` | Shared pieces: `HouseArt` (drawings), `HomeCover` (photo or drawing, with the sample label), `Badge`, `badgeArt` (badge icons, colors and the small `BadgeMark`), `BadgeToast`, `Avatar`, `SurferHandle` (a handle with its featured badge and the surfer card), `DemoMenu`, `TourDialog` (the 53-second tour video in a native modal dialog; words and video attributes are in `src/lib/tour.js`), `StarRating`, `TabBar`, `Logo`, `TryThisGuide`, `MoodImage`, `Icons`, `ProfileRows` (comment and activity rows) |
 | `src/lib/` | Everything that is not a screen. React contexts (`*Context.jsx`) hold saved state; plain `.js` files are pure logic and are the ones with tests |
 | `scripts/build-homes.mjs` | The county data pipeline |
-| `public/` | Served as-is: `data/homes.json`, `images/mood/` (3 stock photos), `images/sample/` (20 sample house photos used as covers), `images/homes/` (your own sample covers, see `docs/STATUS.md`), `favicon.svg` |
+| `public/` | Served as-is: `data/homes.json`, `images/mood/` (3 stock photos), `images/sample/` (20 sample house photos used as covers), `images/homes/` (your own sample covers, see `docs/STATUS.md`), `media/tour.mp4` (1.8 MB) and `media/tour-poster.jpg` (63 kB) (the 53-second tour; only fetched when someone plays it, re-record after big UI changes, see DECISIONS), `favicon.svg` |
 | `tests/` | `node --test` files, one per area (see the feature table) |
 | `docs/` | `01-prd.md` product requirements, `02-user-stories.md` acceptance criteria, `DECISIONS.md` why, `STATUS.md` where we are, this file, `CONTRIBUTING.md` |
 | `design/` | The original clickable prototype and mockups (reference only) |

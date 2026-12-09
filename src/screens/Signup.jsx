@@ -1,15 +1,19 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Logo from '../components/Logo.jsx'
 import MoodImage from '../components/MoodImage.jsx'
+import TourDialog from '../components/TourDialog.jsx'
 import { MOOD_PHOTOS } from '../lib/credits.js'
 import { makeHandleOptions } from '../lib/handles.js'
 import { useProfile } from '../lib/ProfileContext.jsx'
+import { TOUR_LABEL } from '../lib/tour.js'
 
 // First screen: pick an anonymous handle and read the house rules.
 export default function Signup() {
   const { saveProfile } = useProfile()
   const [options, setOptions] = useState(() => makeHandleOptions(3))
   const [picked, setPicked] = useState(options[0])
+  const [tourOpen, setTourOpen] = useState(false)
+  const tourBtn = useRef(null)
 
   function shuffle() {
     const next = makeHandleOptions(3)
@@ -56,6 +60,11 @@ export default function Signup() {
       <button className="btn pri full start" onClick={() => saveProfile(picked)}>
         Start surfing
       </button>
+      {/* A secondary button under the main one: it opens the tour video in a dialog. */}
+      <button ref={tourBtn} className="btn full tour-btn" aria-haspopup="dialog" onClick={() => setTourOpen(true)}>
+        {TOUR_LABEL}
+      </button>
+      <TourDialog open={tourOpen} onChange={setTourOpen} returnFocusRef={tourBtn} />
       </div>
     </div>
   )
