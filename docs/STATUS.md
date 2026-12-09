@@ -40,6 +40,7 @@ Sections 1 to 7 are pushed (Nov 22).
 | D2 | Five UI polish ideas | Listed below; refine at the end |
 
 ## Built so far
+- Map default: Gold, Hot and Home of the week, **847 of 13,028** (Gold 468, Hot 404); sample ratings are bell-shaped (Dec 8)
 - Data pipeline: `npm run data` writes `public/data/homes.json`, 13,028 houses in Queen Anne, Magnolia and Fremont (16,223 with townhouses, hidden by a flag)
 - App shell: handle picker with house rules, tab bar, Auto/Light/Dark theme (Appearance on Profile, default Auto)
 - Surf feed, home page with threaded comments and likes, map and list with pins, search and filters
@@ -63,6 +64,16 @@ Sections 1 to 7 are pushed (Nov 22).
 | Accessibility basics (PRD Accessibility section) | Planned for the UI polish pass |
 | Seed photos and a demo video with captions, case study, README polish | To do |
 | V2 (Supabase, logins, Claude moderation) | Paper design only, not built |
+
+## Map tuned for a first visit (Dec 8, committed, not pushed)
+Rules kept (houses only, block-level addresses, fuzzed pins, 44 px chips, light and dark, mobile first) and the shared chip rules in `rules.js` are unchanged; only the made-up sample ratings and the crown pin look changed. **278 tests pass** (271 before; 7 new or tightened, below), build passes. Checked in headless Edge at 390 and 1280 px, light and dark, on the default map, with All on and zoomed in on the crown: chips 44 px, no sideways scroll, the crown home on top of every pin.
+- **Sample ratings** (`sampleRating` in `src/lib/sampleData.js`): the average is bell-shaped (2.57 plus two dice of 0.0 to 1.1, range 2.57 to 4.77) instead of flat 2.6 to 4.7. Which homes are rated and how many ratings each has are unchanged
+- **Counts per chip, before and after** (13,028 houses, no visitor activity): Unrated 3,291 and 3,291; Under 3.5 3,901 and 3,666; 3.5 and up 4,351 and 5,603; **Gold 1,485 (11.4%) and 468 (3.6%)**; Hot 404 and 404 (3.1%); Home of the week 1 and 1; Mine 0 and 0. Gold by neighborhood: Queen Anne 182, Magnolia 226, Fremont 60. **Default map: 1,829 before, 847 after**
+- **The crown moved** from the 600 block of N 47th St (Fremont) to the **400 block of Lynn St (Queen Anne), 4.75 from 4 ratings**; it is still Gold and Hot. Top rated = Gold = 468
+- **Crown pin:** at least 1.75 times the other pins (7 px minimum, so it shows at city zoom), white halo with a thin dark edge, painted last; the crown badge shows at every zoom (was zoom 15 and in), 30 px (was 26), above every flame. Same diamond, purple and "Home of the week" chip name. **Flames:** 16 and 20 px (were 14 and 18), still from zoom 15. The canvas redraw box now covers the whole star, diamond and halo (Leaflet only covered the circle)
+- **Tests:** `tests/chips.test.js` "more than 100 Gold and Hot" became two tests: Gold 3 to 5% and under 700, Hot 2 to 4%, one crown and it is Gold, Unrated about 1 in 4, every neighborhood has Gold and Hot, averages bunch in the middle. `tests/pinfilter.test.js`: the default is now also under 10% of homes. New `tests/weekpin.test.js` (5): diamond, purple and halo; bigger than every other pin at every zoom; painted last; crown at every zoom, flames bigger but still from zoom 15; chip name kept and `.chip` still 44 px. No test was loosened; Gold = Top rated, Hot = Hot this week and the crown tests are untouched and pass
+- **Docs:** PRD (map scale line, pin picture row), user story 11.7 (847), DECISIONS (two entries)
+- **Not done or not checked:** at city zoom the default view is still busy around Queen Anne (847 small pins; the 404 hot homes show as their own pin color until zoom 15); no real phone or screen reader pass; the halo was checked in screenshots, not for contrast by number; sample-photo and Surf screens were not re-looked at (their ratings shift with the new spread)
 
 ## Rule line is now a pill (Dec 8, pushed)
 Rules kept (houses only, block-level addresses, 44 px chips, light and dark, mobile first). **271 tests pass** (265 before; 6 new in `tests/ruleline.test.js`, one old test rewritten in `tests/pinfilter.test.js`), build passes. Checked in headless Edge at 390 and 1280 px, light and dark: tapped every chip on and off, the pill never changed height (60 px at 390, 40 px at 1280), no sideways scroll, chips still 44 px.

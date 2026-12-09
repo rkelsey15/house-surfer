@@ -15,7 +15,7 @@ import { CheckIcon, CloseIcon, ProfileIcon } from '../components/Icons.jsx'
 import { clearMapIntent, peekMapIntent } from '../lib/mapIntent.js'
 import { isGold, isUnrated } from '../lib/rules.js'
 import { prefersReducedMotion } from '../lib/a11y.js'
-import { DEFAULT_PIN_FILTER, PIN_COLORS, PIN_FILTERS, PIN_FILTER_KEYS, cleanPinFilter, isDefaultPinFilter, passesPinFilter, pinFilterName, pinShape, ruleLine, pinStyle, shapePoints } from '../lib/pins.js'
+import { CROWN_SIZE, DEFAULT_PIN_FILTER, WEEK_HALO, PIN_COLORS, PIN_FILTERS, PIN_FILTER_KEYS, cleanPinFilter, flameSize, isDefaultPinFilter, paintOrder, passesPinFilter, pinFilterName, pinShape, ruleLine, pinStyle, shapePoints, weekPinRadius } from '../lib/pins.js'
 import { useStoredState } from '../lib/useStoredState.js'
 
 // A pin that can be a circle, square, diamond or star (see lib/pins.js), drawn on
@@ -30,6 +30,14 @@ import { useStoredState } from '../lib/useStoredState.js'
 // (`_updateCircle`). They can change in a Leaflet upgrade, so look at the map (all pin
 // shapes, tap a pin, zoom) after upgrading Leaflet.
 const ShapeMarker = L.CircleMarker.extend({
+  // The box Leaflet redraws and culls by. Its own is a circle of the radius, but stars reach 1.45
+  // times the radius and the week diamond plus its halo further, so cover the whole drawing.
+  _updateBounds() {
+    const r = this._radius
+    const halo = this.options.halo ? this.options.halo * 1.25 + 1 : 0
+    const e = r * 1.45 + halo + this._clickTolerance()
+    this._pxBounds = L.bounds(this._point.subtract([e, e]), this._point.add([e, e]))
+  },
   _updatePath() {
     const renderer = this._renderer
     const ctx = renderer._ctx
@@ -37,6 +45,19 @@ const ShapeMarker = L.CircleMarker.extend({
     const p = this._point
     const r = Math.max(Math.round(this._radius), 1)
     const shape = this.options.shape
+    const halo = this.options.halo
+    if (halo) {
+      // The Home of the week halo: the same shape, `halo` px bigger, white with a thin dark edge,
+      // painted under the pin so it reads on light and dark map tiles.
+      ctx.beginPath()
+      shapePoints(shape, r + halo).forEach(([x, y], i) => (i ? ctx.lineTo(p.x + x, p.y + y) : ctx.moveTo(p.x + x, p.y + y)))
+      ctx.closePath()
+      ctx.fillStyle = '#ffffff'
+      ctx.fill()
+      ctx.lineWidth = 1
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)'
+      ctx.stroke()
+    }
     ctx.beginPath()
     if (shape === 'square' || shape === 'diamond' || shape === 'star') {
       shapePoints(shape, r).forEach(([x, y], i) => (i ? ctx.lineTo(p.x + x, p.y + y) : ctx.moveTo(p.x + x, p.y + y)))
@@ -57,14 +78,15 @@ const shapeMarker = (home, kind, radius, extra, big) => {
 // top home of the week. Canvas pins can't hold icons, so these are small
 // markers placed over them. Cached per size.
 const iconCache = new Map()
-function badgeIcon(kind, size) {
-  const key = kind + size
+// `lift` raises the badge by that many px (the crown sits on the tip of the week diamond).
+function badgeIcon(kind, size, lift = 0) {
+  const key = `${kind}${size}-${lift}`
   if (!iconCache.has(key)) {
     iconCache.set(key, L.divIcon({
       className: 'badge-icon',
       html: kind === 'crown' ? CROWN : FLAME,
       iconSize: [size, size],
-      iconAnchor: [size / 2, size + 1],
+      iconAnchor: [size / 2, size + 1 + lift],
     }))
   }
   return iconCache.get(key)
@@ -98,7 +120,7 @@ function PinLayer({ homes, stats, radius, onSelect }) {
   useEffect(() => {
     const renderer = L.canvas({ tolerance: 10 })
     const group = L.layerGroup()
-    for (const h of homes) {
+    for (const h of paintOrder(homes, stats)) {
       const marker = shapeMarker(h, pinKind(stats.get(h.id)), radius, { renderer })
       marker.on('click', () => onSelectRef.current(h.id))
       group.addLayer(marker)
@@ -392,21 +414,35 @@ export default function MapScreen() {
           />
           <MapController view={ui.view} focus={focus} searchHomes={searchHomes} onZoom={setZoom} reduced={reduced} />
           <PinLayer homes={filtered} stats={stats} radius={pinRadius(zoom)} onSelect={select} />
-          {zoom >= 15 &&
-            filtered.map((h) => {
-              const s = stats.get(h.id)
-              if (!s.hot && !s.week) return null
-              const size = s.week ? 26 : zoom >= 17 ? 18 : 14
+          {/* Flames on hot homes from zoom 15 (400 or so of them). The crown shows at every zoom
+              (there is only one), sits on the tip of the bigger week diamond, and stays above
+              every other badge. */}
+          {filtered.map((h) => {
+            const s = stats.get(h.id)
+            if (s.week) {
+              const tip = Math.round((weekPinRadius(pinRadius(zoom)) + WEEK_HALO) * 1.25)
               return (
                 <Marker
                   key={'b' + h.id}
                   position={[h.lat, h.lng]}
-                  icon={badgeIcon(s.week ? 'crown' : 'flame', size)}
+                  icon={badgeIcon('crown', CROWN_SIZE, tip - 5)}
+                  zIndexOffset={1000}
                   interactive={false}
                   keyboard={false}
                 />
               )
-            })}
+            }
+            if (!s.hot || zoom < 15) return null
+            return (
+              <Marker
+                key={'b' + h.id}
+                position={[h.lat, h.lng]}
+                icon={badgeIcon('flame', flameSize(zoom))}
+                interactive={false}
+                keyboard={false}
+              />
+            )
+          })}
           <SelectedPin home={selectedHome} kind={selStat ? pinKind(selStat) : 'unrated'} radius={pinRadius(zoom)} />
         </MapContainer>
 

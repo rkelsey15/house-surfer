@@ -60,9 +60,40 @@ test('the count behind each chip equals the Top count for the same rule (Gold = 
     assert.equal(chipCount('week', homes, stats, ratings), homeOfTheWeek(homes, stats) ? 1 : 0, label + ': crown = Home of the week')
     assert.equal(chipCount('mine', homes, stats, ratings), Object.keys(ratings).length, label + ': Mine = homes I rated')
   }
-  // The numbers, so a change to the sample data shows up here.
+})
+
+// The sample data is tuned so a first-time visitor sees a short list of standouts (DECISIONS, Dec 8).
+// Was only "more than 100 Gold and Hot"; now the shares are pinned to a band, so a change to
+// sampleRating that makes Gold common again (it was 11%, 1,485 homes) fails here.
+test('sample data: Gold is 3 to 5% of houses (a few hundred), Hot about 3%, exactly one crown and it is Gold', () => {
   const stats = computeStats(homes, sample, {}, [])
-  assert.ok(chipCount('high', homes, stats) > 100 && chipCount('hot', homes, stats) > 100)
+  const n = homes.length
+  const gold = chipCount('high', homes, stats)
+  const hot = chipCount('hot', homes, stats)
+  assert.ok(gold >= 0.03 * n && gold <= 0.05 * n, `Gold ${gold} of ${n} (${((100 * gold) / n).toFixed(1)}%)`)
+  assert.ok(gold < 700, 'a few hundred Gold homes at most: ' + gold)
+  assert.ok(hot >= 0.02 * n && hot <= 0.04 * n, `Hot ${hot} of ${n}`)
+  assert.equal(chipCount('week', homes, stats), 1)
+  const crown = homeOfTheWeek(homes, stats)
+  assert.ok(isGold(crown.stat), 'the crown home is Gold')
+  // About 1 in 4 houses has no sample ratings (unchanged by the new spread).
+  const unrated = chipCount('unrated', homes, stats)
+  assert.ok(unrated >= 0.22 * n && unrated <= 0.28 * n, 'Unrated ' + unrated)
+})
+
+test('sample data: every neighborhood has Gold and Hot homes, and averages bunch in the middle', () => {
+  const stats = computeStats(homes, sample, {}, [])
+  for (const hood of ['Queen Anne', 'Magnolia', 'Fremont']) {
+    const inHood = homes.filter((h) => h.neighborhood === hood)
+    assert.ok(inHood.some((h) => isGold(stats.get(h.id))), hood + ': Gold')
+    assert.ok(inHood.some((h) => isHot(stats.get(h.id))), hood + ': Hot')
+  }
+  // Bell-shaped, not flat: far more homes average 3.5 to 4.0 than 4.5 or more.
+  const avgs = [...stats.values()].filter((s) => s.count).map((s) => s.avg)
+  const middle = avgs.filter((a) => a >= 3.5 && a < 4).length
+  const top = avgs.filter((a) => a >= 4.5).length
+  assert.ok(middle > 5 * top, `3.5 to 4.0: ${middle}, 4.5+: ${top}`)
+  assert.ok(Math.min(...avgs) >= 2.5 && Math.max(...avgs) <= 4.8, 'averages stay in 2.5 to 4.8')
 })
 
 test('the map List filtered to one chip lists exactly the homes Top counts for it', () => {

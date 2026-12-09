@@ -348,7 +348,7 @@ Costs are estimates for typical free and starter tiers, not quotes.
 
 ### Map at city scale (future, not built)
 
-Today the map draws up to every house in three neighborhoods (13,028 pins when all are switched on; 1,829 at first) on one canvas, which is fine at this size. A whole city has hundreds of thousands of homes, so the map has to stop drawing every pin at once. These are ideas for a later stage, **not built and not scheduled**:
+Today the map draws up to every house in three neighborhoods (13,028 pins when all are switched on; 847 at first) on one canvas, which is fine at this size. A whole city has hundreds of thousands of homes, so the map has to stop drawing every pin at once. These are ideas for a later stage, **not built and not scheduled**:
 
 - **Pin clustering.** When zoomed out, nearby pins merge into one numbered bubble ("312"). Tap it or zoom in and the bubble splits into smaller bubbles, then single pins. The number is a count of homes, so it works for people who can't tell pin colors apart. The pin filter chips (built) would apply before the clustering, so a bubble counts only the homes that are switched on.
 - **Neighborhood picker.** A list or search box ("Queen Anne", "Ballard", "Capitol Hill") that jumps the map to that area, so nobody has to pan across a city. It needs a small file of neighborhood names and outlines.
@@ -435,7 +435,7 @@ V1 matched the plan, with nine changes made while reviewing each step. Each one 
 | Wording | "Takes" | "Comments" | Clearer for first-time users |
 | Replies | Threaded | One level deep in the UI; the data supports any depth | Deep threads get cramped on phones |
 | Delete | Remove the comment | Soft delete (`deleted_at`); shows "\[deleted\]" if it has replies | Keeps replies and history intact |
-| Pin colors | Green, orange, gray | Pin picture, one per home by priority: purple diamond with crown = home of the week, gold star = 4.5+ from 3+ ratings, green square = 3.5 and up (not Gold yet), blue circle = under 3.5, hollow gray circle = unrated, flame badge = hot. Chips are defined by rules, not by these pictures (see "Map filter chips: one set of rules") | Gold has to be earned; red and orange read as "bad" |
+| Pin colors | Green, orange, gray | Pin picture, one per home by priority: purple diamond with crown = home of the week (bigger than the rest, white halo, painted on top, crown shown at every zoom), gold star = 4.5+ from 3+ ratings, green square = 3.5 and up (not Gold yet), blue circle = under 3.5, hollow gray circle = unrated, flame badge = hot. Chips are defined by rules, not by these pictures (see "Map filter chips: one set of rules") | Gold has to be earned; red and orange read as "bad" |
 
 The app also locks the handle after sign-up, and git commits use a GitHub noreply address so no personal email is public.
 

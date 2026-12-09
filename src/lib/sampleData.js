@@ -78,10 +78,18 @@ export function sampleRecentRatings(homeId) {
 
 // Sample star ratings so the average isn't just your own: a count and a sum
 // that stay the same for a given home. Some homes have none.
+//
+// The spread is bell-shaped, not flat: the average is 2.57 plus two dice of 0.0 to 1.1 each, so
+// it runs 2.57 to 4.77 and most homes sit near the middle (about 3.67). Only the top tail reaches
+// Gold (4.5+ from 3+ ratings): about 3.6% of houses (468 of 13,028), so Gold reads as earned and
+// the default map is not a wall of stars. (The old flat 2.6 to 4.7 spread made 11% Gold.)
+// Which homes are rated (3 in 4) and how many ratings each has are unchanged, so Hot is unchanged.
+// See DECISIONS.md (Dec 8) before tuning; tests/chips.test.js checks the Gold share.
 export function sampleRating(homeId) {
   const h = hash(`r${homeId}`)
   if (h % 4 === 0) return { count: 0, sum: 0 }
   const count = 3 + (h % 10)
-  const avg = 2.6 + ((h >>> 4) % 22) / 10 // 2.6 to 4.7
+  const d = hash(`s${homeId}`)
+  const avg = 2.57 + ((d % 12) + ((d >>> 8) % 12)) / 10 // 2.57 to 4.77, peak near 3.67
   return { count, sum: Math.round(avg * count) }
 }

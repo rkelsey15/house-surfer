@@ -92,9 +92,31 @@ export function shapePoints(shape, r) {
   return []
 }
 
+// The Home of the week pin stands out from the rest: at least 1.75 times the size of the other
+// pins (never under 7 px, so it shows even at the city zoom where other pins are 3 px), with a
+// white halo, and it is painted last so nothing covers it. Same diamond shape and color.
+export const WEEK_MIN_RADIUS = 7
+export const WEEK_SCALE = 1.75
+export const WEEK_HALO = 3 // px of white around the diamond, with a thin dark edge (reads on light and dark tiles)
+export const weekPinRadius = (radius) => Math.max(WEEK_MIN_RADIUS, Math.round(radius * WEEK_SCALE))
+
+// Flame badge size on hot homes (shown from zoom 15). Was 14 and 18 px.
+export const flameSize = (zoom) => (zoom >= 17 ? 20 : 16)
+// Crown badge size on the Home of the week (shown at every zoom: there is only one). Was 26 px.
+export const CROWN_SIZE = 30
+
+// Paint order: the Home of the week last, so it sits on top of every other pin.
+export const paintOrder = (homes, stats) => {
+  const week = homes.filter((h) => stats.get(h.id)?.week)
+  return week.length ? homes.filter((h) => !stats.get(h.id)?.week).concat(week) : homes
+}
+
 // How a pin is outlined: gold gets a dark rim so it can't pass for orange,
-// unrated is outline only, the rest get a white rim.
+// unrated is outline only, the week diamond gets a white halo, the rest get a white rim.
 export function pinStyle(kind, radius, big = false) {
+  if (kind === 'week') {
+    return { radius: weekPinRadius(radius), color: '#ffffff', weight: big ? 3 : 2, fill: true, fillColor: PIN_COLORS.week, fillOpacity: 1, halo: WEEK_HALO }
+  }
   const ring = big ? 1.5 : 1
   if (kind === 'unrated') {
     return { radius: Math.max(2, Math.round(radius * 0.75)), color: PIN_COLORS.unrated, weight: radius > 5 ? 2 : 1.5, fill: false, fillColor: PIN_COLORS.unrated, fillOpacity: 0 }

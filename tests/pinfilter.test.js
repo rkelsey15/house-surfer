@@ -146,10 +146,11 @@ test('"Saved. Turn on Mine to see your rated homes." shows only when you rated a
   }
 })
 
-test('the default shows 30 or more homes in the real data (so the map is not empty)', async () => {
+test('the default shows 30 or more homes in the real data (so the map is not empty), but under 10% (not a wall of stars)', async () => {
   const { sampleStats, computeStats } = await import('../src/lib/statsCore.js')
   const homes = JSON.parse(read('../public/data/homes.json')).filter((h) => h.type !== 'Townhouse')
   const stats = computeStats(homes, sampleStats(homes), {}, [])
   const n = homes.filter((h) => passesPinFilter(stats.get(h.id), DEFAULT_PIN_FILTER)).length
   assert.ok(n >= 30, 'default homes: ' + n)
+  assert.ok(n < 0.1 * homes.length, `default homes: ${n} of ${homes.length}`)
 })
