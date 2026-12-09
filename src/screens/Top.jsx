@@ -4,7 +4,7 @@ import HomeCover from '../components/HomeCover.jsx'
 import { EmptyState } from '../components/MoodImage.jsx'
 import { MOOD_PHOTOS } from '../lib/credits.js'
 import { useHomes } from '../lib/HomesContext.jsx'
-import { factsLine, ratingText, typeLine } from '../lib/format.js'
+import { activityText, factsLine, ratingText, typeLine } from '../lib/format.js'
 import { useHomeStats } from '../lib/homeStats.js'
 import { CROWN, FLAME } from '../lib/badges.js'
 import { openMapWith } from '../lib/mapIntent.js'
@@ -14,7 +14,9 @@ const TOP_PAGE = 10
 const HOT_LIMIT = 5
 
 // One home in a list: picture, block address, facts and rating. Opens the home page.
-function Row({ home, stat, rank }) {
+// Hot rows (`hot`) also say what made the home hot ("1 rating and 1 comment this week"), so the
+// row shows the number the Hot rule counts, not only the total rating count.
+function Row({ home, stat, rank, hot }) {
   return (
     <Link to={'/home/' + home.id} state={{ source: 'top' }} className="toprow">
       {rank && <span className="toprank" aria-label={`Number ${rank}`}>{rank}</span>}
@@ -23,6 +25,7 @@ function Row({ home, stat, rank }) {
         <span className="addr">{home.address}</span>
         <span className="facts">{typeLine(home)}</span>
         <span className="facts">{factsLine(home)}</span>
+        {hot && <span className="top-hot">{activityText(stat)}</span>}
         <span className="top-score">{ratingText(stat)}</span>
       </span>
     </Link>
@@ -44,6 +47,7 @@ function WeekCard({ row }) {
             <span className="addr">{row.home.address}</span>
             <span className="facts">{typeLine(row.home)}</span>
             <span className="facts">{factsLine(row.home)}</span>
+            <span className="top-hot">{activityText(row.stat)}</span>
             <span className="top-score">{ratingText(row.stat)}</span>
           </span>
         </Link>
@@ -56,7 +60,7 @@ function WeekCard({ row }) {
 
 // `seeAll`: { chip, filter, n } adds "See all (N)", which opens the Map's List with just that chip on.
 // N is the number of homes that meet the chip's rule, the same count the map shows for it.
-function Section({ title, note, rows, empty, emptyTitle, ranked, photo, seeAll }) {
+function Section({ title, note, rows, empty, emptyTitle, ranked, hot, photo, seeAll }) {
   const [shown, setShown] = useState(TOP_PAGE)
   return (
     <section className="top-section">
@@ -73,7 +77,7 @@ function Section({ title, note, rows, empty, emptyTitle, ranked, photo, seeAll }
       ) : (
         <>
           {rows.slice(0, shown).map(({ home, stat }, i) => (
-            <Row key={home.id} home={home} stat={stat} rank={ranked ? i + 1 : null} />
+            <Row key={home.id} home={home} stat={stat} rank={ranked ? i + 1 : null} hot={hot} />
           ))}
           {rows.length > shown && (
             <button className="btn full" onClick={() => setShown((n) => n + TOP_PAGE)}>
@@ -111,6 +115,7 @@ export default function Top() {
           title={<><Icon svg={FLAME} />Hot this week</>}
           note="The 5 homes with the most ratings and comments in the last 7 days."
           rows={hot}
+          hot
           seeAll={{ chip: 'hot', filter: 'all', n: hotAll.length }}
           empty="Nothing is hot yet. Rate or comment on a few homes."
         />

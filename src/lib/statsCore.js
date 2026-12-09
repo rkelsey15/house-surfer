@@ -18,18 +18,19 @@ export function sampleStats(homes) {
   return map
 }
 
-// Returns a Map: homeId -> { avg (number or null), count, hot, activity, week }
-// activity = ratings and comments in the last 7 days.
+// Returns a Map: homeId -> { avg (number or null), count, hot, activity, recentRatings, recentComments, week }
+// activity = ratings and comments in the last 7 days = recentRatings + recentComments. A recent rating
+// is always one of the home's ratings, so recentRatings <= count (sample: recent <= sample count).
 //   ratings: { homeId: { stars, at } }    comments: the visitor's saved comments
 export function computeStats(homes, sample, ratings, comments, now = Date.now()) {
   const cutoff = now - WEEK_MS
-  const recentReal = new Map()
-  const bump = (id) => recentReal.set(id, (recentReal.get(id) ?? 0) + 1)
+  const recentComments = new Map()
+  const recentRated = new Set() // the visitor rated it in the last 7 days (one rating per home)
   for (const c of comments) {
-    if (!c.deleted_at && new Date(c.created_at).getTime() >= cutoff) bump(c.home_id)
+    if (!c.deleted_at && new Date(c.created_at).getTime() >= cutoff) recentComments.set(c.home_id, (recentComments.get(c.home_id) ?? 0) + 1)
   }
   for (const [id, r] of Object.entries(ratings)) {
-    if (new Date(r.at).getTime() >= cutoff) bump(id)
+    if (r?.stars && new Date(r.at).getTime() >= cutoff) recentRated.add(id)
   }
   // One pass over every home. `stat.week` (the crown) goes to exactly ONE home: the hot
   // home with the best average, needing at least 3 ratings; ties go to more ratings.
@@ -42,9 +43,11 @@ export function computeStats(homes, sample, ratings, comments, now = Date.now())
     const mine = ratings[h.id]?.stars ?? 0
     const count = s.count + (mine ? 1 : 0)
     const avg = count ? (s.sum + mine) / count : null
-    const activity = s.recent + (recentReal.get(h.id) ?? 0)
+    const recentRatings = s.recent + (recentRated.has(h.id) ? 1 : 0)
+    const recentComments_ = recentComments.get(h.id) ?? 0
+    const activity = recentRatings + recentComments_
     const hot = activity >= HOT_MIN_ACTIVITY
-    const stat = { avg, count, hot, activity, week: false }
+    const stat = { avg, count, hot, activity, recentRatings, recentComments: recentComments_, week: false }
     out.set(h.id, stat)
     if (hot && count >= GOLD_MIN_RATINGS) {
       if (!best || avg > best.avg || (avg === best.avg && count > best.count)) best = { ...stat, id: h.id }

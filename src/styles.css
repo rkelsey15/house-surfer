@@ -580,6 +580,7 @@ select.chip { background: var(--surface); }
 .toprow-text .addr { font-size: 14px; }
 .toprow-text .facts { font-size: 12px; color: var(--muted); }
 .top-score { font-size: 13px; font-weight: 700; margin-top: 3px; }
+.top-hot { font-size: 13px; font-weight: 600; margin-top: 3px; } /* what made it Hot; inherits the text color, so contrast is the body text's */
 .toprank { width: 26px; height: 26px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
 .top-icon { flex: none; }
 .weekcard { display: block; border: 1.5px solid #8e5bd0; border-radius: var(--r-card); overflow: hidden; background: var(--surface); color: inherit; text-decoration: none; }

@@ -122,7 +122,7 @@ What gets blocked:
 
 - **5.1** Given I open Top, then I see a **Top rated** list: homes with an average of 4.5 or more and at least 3 ratings (the gold rule), best first.
 - **5.2** Given fewer than 3 ratings exist on a home, then it is not in Top rated, even with a 5.0 average.
-- **5.3** Given I open Top, then I see **Hot this week**: homes with the most ratings and comments in the last 7 days, using the same rule as the flame pin on the map.
+- **5.3** Given I open Top, then I see **Hot this week**: homes with the most ratings and comments in the last 7 days, using the same rule as the flame pin on the map. Each Hot row (and the Home of the week card) says what made it hot, for example "1 rating and 2 comments this week", above its rating and total rating count; the numbers always add up to 2 or more.
 - **5.4** Given I open Top, then I see one **Home of the week** card at the top, using the same rule as the crown pin on the map.
 - **5.5** Given a section has no homes yet, then it shows a friendly empty state ("Rate a few homes to see the top list").
 - **5.6** Given I tap any home, then its home page opens.
